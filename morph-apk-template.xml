@@ -1,0 +1,1479 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<!--
+  ============================================================
+  Morph APK — Blogger template (ORIGINAL design, inspired by
+  the layout pattern of Uptodown: featured slider, app rows,
+  app detail page, old versions list).
+  Blog: Morph APK — https://morphmedia1.blogspot.com
+  FULL REPLACEMENT template: replaces the old Morph Media
+  template completely. No old branding, colors or layout.
+  ============================================================
+  BEFORE USE, REPLACE THESE PLACEHOLDERS (see BUILD_NOTE.md):
+    LOGO_URL_TO_REPLACE
+    LOGO_ICON_URL_TO_REPLACE
+    FIREBASE_WEB_API_KEY_TO_REPLACE
+    FIREBASE_AUTH_DOMAIN_TO_REPLACE
+    FIREBASE_PROJECT_ID_TO_REPLACE
+    FIREBASE_STORAGE_BUCKET_TO_REPLACE
+    FIREBASE_MESSAGING_SENDER_ID_TO_REPLACE
+    FIREBASE_APP_ID_TO_REPLACE
+    BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE
+    ADMIN_EMAIL_TO_CONFIGURE
+  GitHub OAuth Client ID / Secret are entered in the Firebase
+  console (Authentication > Sign-in method > GitHub) — NOT in
+  this file. See BUILD_NOTE.md.
+  ============================================================
+-->
+<html b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+  <meta charset='utf-8'/>
+  <meta content='width=device-width, initial-scale=1' name='viewport'/>
+  <meta content='Morph APK — Download free Android apps and games. Safe APK downloads with old versions, screenshots and details.' name='description'/>
+  <title><data:blog.pageTitle/></title>
+  <!-- FAVICON: replace FAVICON_URL_TO_REPLACE with the hosted URL of morph-apk-icon.webp (upload it first, see BUILD_NOTE.md). You can also set the favicon in Blogger Settings > Favicon. -->
+  <link href='FAVICON_URL_TO_REPLACE' rel='icon' type='image/webp'/>
+  <b:include data='blog' name='all-head-content'/>
+  <!-- GOOGLE ANALYTICS (placeholder — uncomment and replace GA_MEASUREMENT_ID_TO_REPLACE with your GA4 Measurement ID, e.g. G-XXXXXXXXXX, after creating a GA4 property for this site. See BUILD_NOTE.md §2.) -->
+  <!-- <script async='async' src='https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID_TO_REPLACE'></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','GA_MEASUREMENT_ID_TO_REPLACE');</script> -->
+  <!-- GOOGLE ADSENSE (placeholder — uncomment and replace ADSENSE_PUBLISHER_ID_TO_REPLACE with your publisher ID, e.g. ca-pub-XXXXXXXXXXXXXXXX, AFTER AdSense approval. See BUILD_NOTE.md §2 and §7.)
+  <script async='async' src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ADSENSE_PUBLISHER_ID_TO_REPLACE' crossorigin='anonymous'></script> -->
+  <!-- AUTO-SEO (item pages): keywords + SoftwareApplication JSON-LD, auto-filled from the post title and URL. Blogger's all-head-content above already supplies the canonical URL, meta description, Open Graph and Twitter Card tags. No noindex is used anywhere — posts must be indexable by Google Search. -->
+  <b:if cond='data:blog.pageType == "item"'>
+    <meta expr:content='data:blog.pageName + ", APK download, Android app, free APK, Morph APK"' name='keywords'/>
+    <script id='morphJsonLd' type='application/ld+json'>{"@context":"https://schema.org","@type":"SoftwareApplication","name":"<data:blog.pageName/>","applicationCategory":"MobileApplication","operatingSystem":"Android","url":"<data:blog.url/>","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  </b:if>
+  <b:skin><![CDATA[
+/* ============================================================
+   Morph APK — styles. Brand colors match the Morph APK logo:
+   dark navy (#141432) + green/teal gradient (#00e676 -> #00bfa5)
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f4f6fb; color: #1c1c28; line-height: 1.55; font-size: 16px; }
+a { color: #2f80ed; text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; font-size: 15px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+/* ---------- Header ---------- */
+.site-header { background: #141432; color: #fff; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+.header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 10px 16px; flex-wrap: wrap; }
+.site-logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 22px; white-space: nowrap; }
+.site-logo:hover { text-decoration: none; }
+.site-logo img { width: 42px; height: 42px; border-radius: 10px; background: #fff; object-fit: cover; }
+.site-logo span { background: linear-gradient(135deg,#00e676,#00bfa5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.site-search { flex: 1 1 220px; display: flex; min-width: 180px; }
+.site-search input { flex: 1; padding: 9px 12px; border: 0; border-radius: 8px 0 0 8px; font-size: 15px; min-width: 0; }
+.site-search button { padding: 9px 16px; border: 0; border-radius: 0 8px 8px 0; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; }
+.hamburger { display: none; background: none; border: 0; color: #fff; font-size: 26px; line-height: 1; padding: 4px 8px; }
+.site-nav { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
+.site-nav a, .site-nav button.nav-btn { color: #fff; padding: 8px 11px; border-radius: 8px; font-weight: 600; font-size: 15px; background: none; border: 0; }
+.site-nav a:hover, .site-nav button.nav-btn:hover { background: rgba(255,255,255,.12); text-decoration: none; }
+.site-nav a.admin-link { background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; }
+.user-chip { background: rgba(255,255,255,.15); padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Category bar ---------- */
+.cat-bar { background: #1e1e42; overflow-x: auto; white-space: nowrap; padding: 9px 16px; scrollbar-width: none; }
+.cat-bar::-webkit-scrollbar { display: none; }
+.cat-bar a { display: inline-block; color: #dfe3ff; padding: 6px 14px; margin-right: 6px; border-radius: 20px; background: rgba(255,255,255,.08); font-size: 14px; font-weight: 600; }
+.cat-bar a:hover { background: #00bfa5; color: #fff; text-decoration: none; }
+.cat-bar a.active { background: #00e676; color: #06281a; }
+
+/* ---------- Hero / featured slider ---------- */
+.hero { background: linear-gradient(135deg,#141432,#1e2a5a 60%,#0a5c46); color: #fff; padding: 24px 0 20px; }
+.hero h2 { font-size: 22px; margin: 0 0 4px; }
+.hero .hero-sub { color: #c9cdea; font-size: 14px; margin-bottom: 14px; }
+.slider-wrap { position: relative; }
+.slider { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+.slider::-webkit-scrollbar { display: none; }
+.slide { scroll-snap-align: start; flex: 0 0 320px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; color: #fff; }
+.slide:hover { text-decoration: none; background: rgba(255,255,255,.13); }
+.slide img { width: 72px; height: 72px; border-radius: 16px; background: #fff; object-fit: cover; flex: 0 0 72px; }
+.slide h3 { font-size: 17px; line-height: 1.3; }
+.slide p { font-size: 13px; color: #c9cdea; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .4px; padding: 3px 8px; border-radius: 20px; background: #00e676; color: #06281a; text-transform: uppercase; }
+.badge.update { background: #ffb020; color: #3d2700; }
+.badge.editors { background: #7c5cff; color: #fff; }
+.slider-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); color: #141432; font-size: 18px; font-weight: 800; z-index: 2; }
+.slider-btn.prev { left: -6px; }
+.slider-btn.next { right: -6px; }
+
+/* ---------- Sections & app cards ---------- */
+.section { padding: 24px 0 4px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.section-head h2 { font-size: 20px; }
+.section-head a { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.app-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; }
+.app-card:hover { box-shadow: 0 6px 18px rgba(16,24,40,.12); }
+.app-card-link { display: flex; flex-direction: column; gap: 8px; color: inherit; flex: 1; min-width: 0; }
+.app-card-link:hover { text-decoration: none; }
+.app-icon { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: #eef2f7; }
+.app-name { font-size: 15px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+.app-desc { font-size: 13px; color: #6b7280; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.app-rating { color: #f5a623; font-size: 14px; letter-spacing: 1px; }
+.app-rating small { color: #6b7280; letter-spacing: 0; font-size: 12px; }
+.app-dl { margin-top: auto; display: block; text-align: center; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; padding: 9px 10px; border-radius: 10px; font-size: 14px; }
+.app-dl:hover { text-decoration: none; filter: brightness(1.05); }
+.empty-note { color: #6b7280; font-size: 14px; padding: 12px 0; }
+]]></b:skin>
+</head>
+
+<body>
+<!-- Extra styles (app page, modals, admin panel, responsive rules). Kept in a plain <style> block because the main skin above is closed. -->
+<style>
+/* ---------- App detail page (Uptodown-style) ---------- */
+.app-page { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 22px; margin: 20px 0; box-shadow: 0 1px 4px rgba(16,24,40,.06); }
+.app-hero { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.app-page-icon { width: 96px; height: 96px; border-radius: 20px; object-fit: cover; background: #eef2f7; flex: 0 0 96px; }
+.app-page-info { flex: 1; min-width: 240px; }
+.app-page-info h1 { font-size: 26px; line-height: 1.25; margin-bottom: 6px; }
+.app-page-info .app-tagline { color: #6b7280; font-size: 15px; margin-bottom: 10px; }
+.app-meta-line { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; }
+.app-meta-line .stars { color: #f5a623; letter-spacing: 1px; font-size: 16px; }
+.app-meta-line .dl-count { color: #6b7280; }
+.security-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #067647; background: #ecfdf3; border: 1px solid #a6f4c5; padding: 4px 10px; border-radius: 20px; }
+.app-details { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: #374151; margin-bottom: 14px; }
+.app-details b { color: #111827; }
+.download-btn-big { display: inline-block; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; font-size: 18px; padding: 13px 34px; border-radius: 12px; border: 0; box-shadow: 0 4px 14px rgba(0,191,165,.4); }
+.download-btn-big:hover { text-decoration: none; filter: brightness(1.06); }
+.download-btn-big.disabled { background: #d1d5db; color: #6b7280; box-shadow: none; cursor: not-allowed; }
+.download-note { font-size: 13px; color: #6b7280; margin-top: 8px; }
+/* App-page chrome is hidden until the post's app metadata is found (JS adds .has-app-data). Plain posts (no metadata) render as a normal blog post. */
+.app-chrome { display: none; }
+.app-page.has-app-data .app-chrome { display: block; }
+.app-page.has-app-data .app-hero { display: flex; }
+.app-page .app-hero { display: none; }
+/* Screenshots gallery (supports up to 6 images) */
+.gallery { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 12px; }
+.gallery::-webkit-scrollbar { height: 8px; }
+.gallery::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+.gallery img { scroll-snap-align: start; height: 220px; width: auto; max-width: 88vw; border-radius: 12px; border: 1px solid #e5e7eb; object-fit: cover; background: #eef2f7; }
+/* YouTube embed */
+.video-embed { position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9; margin: 14px 0; }
+.video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; }
+/* Description + details table */
+.app-description { font-size: 16px; line-height: 1.7; margin: 18px 0; word-break: break-word; }
+.app-description h2 { font-size: 21px; margin: 22px 0 10px; }
+.app-description h3 { font-size: 18px; margin: 18px 0 8px; }
+.app-description p { margin-bottom: 12px; }
+.app-description img { border-radius: 12px; margin: 10px 0; }
+.app-description ul, .app-description ol { margin: 0 0 12px 22px; }
+.details-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+.details-table th, .details-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+.details-table th { width: 170px; color: #6b7280; font-weight: 600; }
+/* Old versions */
+.old-versions { margin-top: 24px; }
+.old-versions h2 { font-size: 20px; margin-bottom: 10px; }
+.version-row { display: flex; gap: 12px; align-items: center; padding: 11px 6px; border-bottom: 1px solid #e5e7eb; font-size: 15px; flex-wrap: wrap; }
+.version-row .v-type { font-weight: 800; color: #067647; background: #ecfdf3; border-radius: 6px; padding: 2px 8px; font-size: 13px; text-transform: uppercase; }
+.version-row .v-num { font-weight: 700; }
+.version-row .v-meta { color: #6b7280; font-size: 14px; }
+.version-row a { margin-left: auto; font-weight: 700; }
+/* Related apps */
+.related-apps { margin-top: 26px; }
+/* Static pages */
+.static-page { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; margin: 20px 0; }
+.static-page h1 { font-size: 26px; margin-bottom: 14px; }
+/* ---------- Footer ---------- */
+.site-footer { background: #141432; color: #c9cdea; margin-top: 34px; padding: 30px 0 20px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 26px; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.site-footer h4 { color: #fff; font-size: 16px; margin-bottom: 10px; }
+.site-footer a { color: #c9cdea; display: block; padding: 3px 0; font-size: 14px; }
+.site-footer a:hover { color: #00e676; }
+.footer-bottom { text-align: center; font-size: 13px; color: #8a8fb5; margin-top: 24px; padding: 0 16px; }
+/* ---------- AdSense placeholders ---------- */
+/* Ad slots are EMPTY until the owner pastes AdSense code (after approval). Empty slots stay hidden so the layout stays clean. */
+.ad-slot { margin: 18px auto; text-align: center; }
+.ad-slot:empty { display: none; }
+/* ---------- Auth modal ---------- */
+.modal { position: fixed; inset: 0; background: rgba(10,10,30,.65); display: none; align-items: flex-start; justify-content: center; z-index: 200; padding: 40px 14px; overflow-y: auto; }
+.modal.open { display: flex; }
+.modal-box { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.modal-close { position: absolute; top: 10px; right: 14px; background: none; border: 0; font-size: 26px; color: #6b7280; }
+.modal-box h2 { font-size: 21px; margin-bottom: 6px; }
+.modal-box .modal-sub { color: #6b7280; font-size: 14px; margin-bottom: 16px; }
+.auth-error { display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 9px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+.auth-error.show { display: block; }
+.social-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #d1d5db; background: #fff; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.social-btn.github { background: #24292f; color: #fff; border-color: #24292f; }
+.auth-divider { text-align: center; color: #9ca3af; font-size: 13px; margin: 12px 0; }
+.auth-form input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 9px; margin-bottom: 10px; }
+.auth-form button[type='submit'] { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; font-size: 16px; }
+.auth-switch { text-align: center; font-size: 14px; margin-top: 12px; }
+.auth-note { font-size: 12px; color: #9ca3af; text-align: center; margin-top: 12px; }
+/* ---------- Admin panel ---------- */
+.admin-panel { position: fixed; inset: 0; background: #f4f6fb; z-index: 300; display: none; overflow-y: auto; }
+.admin-panel.open { display: block; }
+.admin-top { background: #141432; color: #fff; padding: 14px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; }
+.admin-top h2 { font-size: 19px; flex: 1; }
+.admin-top .admin-welcome { font-size: 14px; color: #c9cdea; }
+.admin-tabs { display: flex; gap: 6px; padding: 14px 18px 0; flex-wrap: wrap; }
+.admin-tab { padding: 9px 16px; border: 1px solid #d1d5db; border-bottom: 0; background: #eef2f7; border-radius: 10px 10px 0 0; font-weight: 700; }
+.admin-tab.active { background: #fff; color: #067647; }
+.admin-body { background: #fff; margin: 0 18px 18px; border: 1px solid #d1d5db; border-radius: 0 12px 12px 12px; padding: 20px; }
+.admin-body h3 { font-size: 18px; margin-bottom: 12px; }
+.admin-body label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin: 12px 0 4px; }
+.admin-body input[type='text'], .admin-body input[type='url'], .admin-body input[type='email'], .admin-body input[type='date'], .admin-body input[type='number'], .admin-body select, .admin-body textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
+.admin-body textarea { min-height: 150px; resize: vertical; }
+.check-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0; }
+.check-row label { display: flex; gap: 6px; align-items: center; font-weight: 600; margin: 0; }
+.btn { display: inline-block; padding: 10px 18px; border: 0; border-radius: 9px; font-weight: 800; font-size: 15px; }
+.btn-primary { background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; }
+.btn-danger { background: #fee2e2; color: #b91c1c; }
+.btn-ghost { background: #eef2f7; color: #374151; }
+.btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+.admin-table th, .admin-table td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+.admin-table th { color: #6b7280; }
+.setup-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px; }
+.setup-box b { color: #92400e; }
+.setup-box ul { margin: 6px 0 0 20px; }
+.oldver-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.oldver-row input, .oldver-row select { flex: 1 1 120px; }
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .app-grid { grid-template-columns: repeat(4, 1fr); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  .hamburger { display: block; }
+  .site-nav { display: none; width: 100%; flex-direction: column; align-items: stretch; background: #1e1e42; border-radius: 10px; padding: 8px; }
+  .site-nav.open { display: flex; }
+  .site-nav a, .site-nav button.nav-btn { text-align: left; }
+  .site-search { order: 3; flex-basis: 100%; }
+  .app-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .app-card { padding: 10px; }
+  .app-icon { width: 52px; height: 52px; }
+  .slide { flex-basis: 270px; }
+  .slider-btn { display: none; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .app-page { padding: 16px; }
+  .app-page-icon { width: 76px; height: 76px; flex-basis: 76px; }
+  .app-page-info h1 { font-size: 21px; }
+  .download-btn-big { width: 100%; text-align: center; padding: 13px 16px; }
+  .details-table th { width: 120px; }
+  .modal { padding-top: 20px; }
+}
+@media (max-width: 480px) {
+  .app-grid { grid-template-columns: repeat(2, 1fr); }
+  .site-logo { font-size: 19px; }
+  .gallery img { height: 170px; }
+}
+</style>
+
+<!-- ================= Header ================= -->
+<header class='site-header'>
+  <div class='header-inner'>
+    <button aria-label='Menu' class='hamburger' id='navToggle' type='button'>&#9776;</button>
+    <!-- LOGO: replace LOGO_URL_TO_REPLACE with the hosted URL of morph-apk-logo.webp (see BUILD_NOTE.md). -->
+    <a class='site-logo' expr:href='data:blog.homepageUrl'><img alt='Morph APK' src='LOGO_URL_TO_REPLACE'/><span>Morph APK</span></a>
+    <form action='/search' class='site-search' method='get' role='search'>
+      <input aria-label='Search apps' name='q' placeholder='Search apps and games...' type='search'/>
+      <button type='submit'>Search</button>
+    </form>
+    <nav class='site-nav' id='siteNav'>
+      <a href='/'>Home</a>
+      <a href='/search/label/Apps'>Apps</a>
+      <a href='/search/label/Games'>Games</a>
+      <a href='#catBar'>Categories</a>
+      <a href='#' id='loginLink'>Login</a>
+      <a class='admin-link' href='#' id='adminLink' style='display:none;'>Admin Panel</a>
+      <span class='user-chip' id='userChip' style='display:none;'></span>
+      <button class='nav-btn' id='logoutBtn' style='display:none;' type='button'>Logout</button>
+    </nav>
+  </div>
+  <!-- Category bar: static fallback links. When Firebase is configured, JS replaces these with the admin-managed category list (Firestore "categories"). -->
+  <div class='cat-bar' id='catBar'>
+    <a href='/search/label/Apps'>Apps</a>
+    <a href='/search/label/Games'>Games</a>
+    <a href='/search/label/Sports'>Sports</a>
+    <a href='/search/label/Tools'>Tools</a>
+    <a href='/search/label/Music'>Music</a>
+    <a href='/search/label/Video'>Video</a>
+    <a href='/search/label/Education'>Education</a>
+    <a href='/search/label/Communication'>Communication</a>
+    <a href='/search/label/Photography'>Photography</a>
+    <a href='/search/label/Finance'>Finance</a>
+  </div>
+</header>
+
+<!-- AdSense ad slot: leaderboard below header. Paste your AdSense ad code inside this div AFTER approval. Leave empty until then. -->
+<div class='ad-slot ad-leaderboard container'><!-- AdSense: header leaderboard --></div>
+
+<main class='container'>
+
+  <!-- ================= Main content (Blogger posts) ================= -->
+  <b:section class='main' id='main' maxwidgets='1' showaddelement='no'>
+    <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+        <b:widget-setting name='showShareButtons'>false</b:widget-setting>
+        <b:widget-setting name='showCommentLink'>false</b:widget-setting>
+        <b:widget-setting name='showAuthor'>false</b:widget-setting>
+        <b:widget-setting name='showLabels'>false</b:widget-setting>
+        <b:widget-setting name='showTimestamp'>false</b:widget-setting>
+        <b:widget-setting name='showBacklinks'>false</b:widget-setting>
+        <b:widget-setting name='showInlineAds'>false</b:widget-setting>
+        <b:widget-setting name='showReactions'>false</b:widget-setting>
+      </b:widget-settings>
+
+      <!-- ================= Homepage / index / label / archive dispatch ================= -->
+      <b:includable id='main' var='top'>
+        <!-- HOMEPAGE: featured slider + themed rows. Rows are driven by Blogger labels:
+             Featured -> slider; Trending / Games / Sports / Tools / Popular -> rows.
+             "New Apps" = the newest posts. The admin controls all of this from the
+             admin panel by choosing each post's labels and publish date. -->
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='hero'>
+            <div class='container'>
+              <h2>Apps for Android. Free APK downloads.</h2>
+              <p class='hero-sub'>Safe and up-to-date apps and games, with old versions and screenshots.</p>
+              <div class='slider-wrap'>
+                <button class='slider-btn prev' id='sliderPrev' type='button'>&#8249;</button>
+                <div class='slider' id='heroSlider'>
+                  <b:loop values='data:posts' var='post' index='i'>
+                    <b:if cond='data:post.labels any (l => l.name == "Featured") and data:i &lt; 5'>
+                      <b:include data='post' name='slideCard'/>
+                    </b:if>
+                  </b:loop>
+                </div>
+                <button class='slider-btn next' id='sliderNext' type='button'>&#8250;</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- AdSense ad slot: below hero. Paste your AdSense ad code inside this div AFTER approval. -->
+          <div class='ad-slot ad-hero'><!-- AdSense: below hero --></div>
+
+          <section class='section' id='row-trending'>
+            <div class='section-head'><h2>Trending Apps</h2><a href='/search/label/Trending'>See all</a></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post' index='i'>
+                <b:if cond='data:post.labels any (l => l.name == "Trending") and data:i &lt; 12'>
+                  <b:include data='post' name='postCard'/>
+                </b:if>
+              </b:loop>
+            </div>
+          </section>
+
+          <section class='section' id='row-new'>
+            <div class='section-head'><h2>New Apps</h2><a href='/search?max-results=24'>See all</a></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post' index='i'>
+                <b:if cond='data:i &lt; 12'>
+                  <b:include data='post' name='postCard'/>
+                </b:if>
+              </b:loop>
+            </div>
+          </section>
+
+          <section class='section' id='row-games'>
+            <div class='section-head'><h2>Games</h2><a href='/search/label/Games'>See all</a></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post' index='i'>
+                <b:if cond='data:post.labels any (l => l.name == "Games") and data:i &lt; 12'>
+                  <b:include data='post' name='postCard'/>
+                </b:if>
+              </b:loop>
+            </div>
+          </section>
+
+          <section class='section' id='row-sports'>
+            <div class='section-head'><h2>Sports Apps</h2><a href='/search/label/Sports'>See all</a></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post' index='i'>
+                <b:if cond='data:post.labels any (l => l.name == "Sports") and data:i &lt; 12'>
+                  <b:include data='post' name='postCard'/>
+                </b:if>
+              </b:loop>
+            </div>
+          </section>
+
+          <section class='section' id='row-tools'>
+            <div class='section-head'><h2>Tools</h2><a href='/search/label/Tools'>See all</a></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post' index='i'>
+                <b:if cond='data:post.labels any (l => l.name == "Tools") and data:i &lt; 12'>
+                  <b:include data='post' name='postCard'/>
+                </b:if>
+              </b:loop>
+            </div>
+          </section>
+
+          <section class='section' id='row-popular'>
+            <div class='section-head'><h2>Popular Apps</h2><a href='/search/label/Popular'>See all</a></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post' index='i'>
+                <b:if cond='data:post.labels any (l => l.name == "Popular") and data:i &lt; 12'>
+                  <b:include data='post' name='postCard'/>
+                </b:if>
+              </b:loop>
+            </div>
+          </section>
+        </b:if>
+
+        <!-- LABEL / SEARCH RESULTS PAGE -->
+        <b:if cond='data:blog.pageType == "index" and (data:blog.searchQuery or data:blog.searchLabel)'>
+          <section class='section'>
+            <div class='section-head'>
+              <h2><b:if cond='data:blog.searchLabel'>Apps in &#8220;<data:blog.searchLabel/>&#8221;<b:else/>Search results for &#8220;<data:blog.searchQuery/>&#8221;</b:if></h2>
+            </div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post'>
+                <b:include data='post' name='postCard'/>
+              </b:loop>
+            </div>
+            <b:if cond='data:posts empty'>
+              <p class='empty-note'>No apps found here yet. Check back soon — new apps are added regularly.</p>
+            </b:if>
+          </section>
+        </b:if>
+
+        <!-- SINGLE POST / APP PAGE -->
+        <b:if cond='data:blog.pageType == "item"'>
+          <b:loop values='data:posts' var='post'>
+            <b:include data='post' name='post'/>
+          </b:loop>
+        </b:if>
+
+        <!-- ARCHIVE PAGE -->
+        <b:if cond='data:blog.pageType == "archive"'>
+          <section class='section'>
+            <div class='section-head'><h2>Archive</h2></div>
+            <div class='app-grid'>
+              <b:loop values='data:posts' var='post'>
+                <b:include data='post' name='postCard'/>
+              </b:loop>
+            </div>
+          </section>
+        </b:if>
+
+        <!-- STATIC PAGES (About / Contact / Privacy Policy / Terms / DMCA) -->
+        <b:if cond='data:blog.pageType == "static_page"'>
+          <b:loop values='data:posts' var='post'>
+            <b:include data='post' name='staticPage'/>
+          </b:loop>
+        </b:if>
+      </b:includable>
+
+      <!-- ================= App card (homepage rows, label pages) ================= -->
+      <b:includable id='postCard' var='post'>
+        <article class='app-card' expr:data-post-id='data:post.id'>
+          <a class='app-card-link' expr:href='data:post.url'>
+            <b:if cond='data:post.featuredImage'>
+              <img class='app-icon' expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
+            <b:else/>
+              <img alt='Morph APK' class='app-icon' src='LOGO_ICON_URL_TO_REPLACE'/>
+            </b:if>
+            <h3 class='app-name'><data:post.title/></h3>
+            <p class='app-desc'><data:post.snippet/></p>
+            <span class='app-rating'>&#9733;&#9733;&#9733;&#9733;&#9733; <small class='rating-text'></small></span>
+          </a>
+          <a class='app-dl' expr:href='data:post.url'>Download</a>
+        </article>
+      </b:includable>
+
+      <!-- ================= Featured slide card ================= -->
+      <b:includable id='slideCard' var='post'>
+        <a class='slide' expr:href='data:post.url'>
+          <b:if cond='data:post.featuredImage'>
+            <img expr:alt='data:post.title' expr:src='data:post.featuredImage'/>
+          <b:else/>
+            <img alt='Morph APK' src='LOGO_ICON_URL_TO_REPLACE'/>
+          </b:if>
+          <span>
+            <b:if cond='data:post.labels any (l => l.name == "Editors Choice")'><span class='badge editors'>Editor&#8217;s choice</span><b:else/><span class='badge'>Featured</span></b:if>
+            <h3><data:post.title/></h3>
+            <p><data:post.snippet/></p>
+          </span>
+        </a>
+      </b:includable>
+
+      <!-- ================= Static page ================= -->
+      <b:includable id='staticPage' var='post'>
+        <article class='static-page'>
+          <h1><data:post.title/></h1>
+          <div class='app-description'><data:post.body/></div>
+        </article>
+      </b:includable>
+
+      <!-- ================= Single app post page (Uptodown-style layout) ================= -->
+      <!-- If the post has app metadata (created by the admin panel), JS adds the
+           class "has-app-data" and fills the app chrome below. Plain posts without
+           metadata (e.g. the old Titanic post) render as a normal blog post. -->
+      <b:includable id='post' var='post'>
+        <article class='app-page' expr:id='"post-" + data:post.id'>
+          <h1 class='plain-title'><data:post.title/></h1>
+          <p class='plain-title post-date'>Published: <data:post.timestamp/></p>
+
+          <div class='app-hero'>
+            <img alt='' class='app-page-icon' id='appIcon' src='LOGO_ICON_URL_TO_REPLACE'/>
+            <div class='app-page-info'>
+              <h1><data:post.title/></h1>
+              <p class='app-tagline' id='appTagline'></p>
+              <div class='app-meta-line'>
+                <span class='stars' id='appStars'>&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                <span id='appRatingText'></span>
+                <span class='dl-count' id='appDownloads'></span>
+                <span class='security-badge'>&#10003; Safe &#38; verified</span>
+              </div>
+              <div class='app-details' id='appDetails'></div>
+              <a class='download-btn-big' href='#' id='downloadBtn'>Download APK</a>
+              <p class='download-note'>Free download. No login needed — you can download right away, or log in for a faster experience.</p>
+            </div>
+          </div>
+
+          <!-- AdSense ad slot: below the app header. Paste your AdSense ad code inside this div AFTER approval. -->
+          <div class='ad-slot ad-appheader app-chrome'><!-- AdSense: below app header --></div>
+
+          <div class='app-chrome' id='galleryWrap'>
+            <h2 style='margin: 18px 0 8px; font-size: 20px;'>Screenshots</h2>
+            <div class='gallery' id='appGallery'></div>
+          </div>
+
+          <div class='app-chrome' id='videoWrap'>
+            <h2 style='margin: 18px 0 8px; font-size: 20px;'>Video</h2>
+            <div class='video-embed' id='appVideo'></div>
+          </div>
+
+          <div class='app-description'><data:post.body/></div>
+
+          <!-- AdSense ad slot: inside the article. Paste your AdSense ad code inside this div AFTER approval. -->
+          <div class='ad-slot ad-incontent'><!-- AdSense: in-article --></div>
+
+          <div class='app-chrome' id='detailsWrap'>
+            <h2 style='margin: 18px 0 8px; font-size: 20px;'>Additional Details</h2>
+            <table class='details-table' id='appDetailsTable'></table>
+          </div>
+
+          <div class='app-chrome old-versions' id='oldVersionsWrap'>
+            <h2>Old Versions</h2>
+            <p style='color:#6b7280; font-size:14px; margin-bottom:8px;'>Newer versions may sometimes fail to install on older devices. Try an older version below.</p>
+            <div id='oldVersionsList'></div>
+          </div>
+
+          <section class='related-apps app-chrome' id='relatedWrap'>
+            <h2 style='font-size: 20px; margin-bottom: 12px;'>More apps like this</h2>
+            <div class='app-grid' id='relatedGrid'></div>
+          </section>
+        </article>
+      </b:includable>
+    </b:widget>
+  </b:section>
+</main>
+
+<!-- Extra styles for plain-post titles (shown only when a post has no app metadata). -->
+<style>
+.plain-title { font-size: 26px; margin: 20px 0 6px; }
+.post-date { font-size: 14px; color: #6b7280; margin: 0 0 10px; }
+.app-page.has-app-data .plain-title { display: none; }
+.auth-success { display: none; background: #ecfdf3; color: #067647; border: 1px solid #a6f4c5; padding: 9px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+.auth-success.show { display: block; }
+</style>
+
+<!-- ================= Footer ================= -->
+<footer class='site-footer'>
+  <div class='footer-grid'>
+    <div>
+      <h4>About Morph APK</h4>
+      <p style='font-size:14px;'>Morph APK is an Android app download directory. Discover free apps and games, read details, see screenshots and download the version you need — including older versions.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href='/'>Home</a>
+      <a href='/search/label/Apps'>Apps</a>
+      <a href='/search/label/Games'>Games</a>
+      <a href='#catBar'>Categories</a>
+      <a href='#' id='footerLoginLink'>Login</a>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <!-- These pages must be created in Blogger: Dashboard > Pages > New page (About, Contact, Privacy Policy, Terms, DMCA). Their URLs are /p/about.html etc. -->
+      <a href='/p/about.html'>About</a>
+      <a href='/p/contact.html'>Contact</a>
+      <a href='/p/privacy-policy.html'>Privacy Policy</a>
+      <a href='/p/terms.html'>Terms of Service</a>
+      <a href='/p/dmca.html'>DMCA / Disclaimer</a>
+    </div>
+  </div>
+  <p class='footer-bottom'>&#169; 2026 Morph APK. All app names, trademarks and screenshots belong to their respective developers. Download links are provided by the site admin.</p>
+</footer>
+
+<!-- AdSense ad slot: above footer. Paste your AdSense ad code inside this div AFTER approval. -->
+<div class='ad-slot ad-footer container'><!-- AdSense: above footer --></div>
+
+<!-- ================= Login / Signup modal ================= -->
+<!-- Guest browsing needs NO login. Login is only OFFERED (never required) when a visitor clicks Download — guests can download without an account. -->
+<div class='modal' id='authModal'>
+  <div class='modal-box'>
+    <button class='modal-close' id='authClose' type='button'>&#215;</button>
+    <h2 id='authTitle'>Login to Morph APK</h2>
+    <p class='modal-sub' id='authSub'>Login to download. Your account stays logged in on this device.</p>
+    <div class='auth-error' id='authError'></div>
+    <div class='auth-success' id='authSuccess'></div>
+    <button class='social-btn' id='googleBtn' type='button'>Continue with Google</button>
+    <button class='social-btn github' id='githubBtn' type='button'>Continue with GitHub</button>
+    <div class='auth-divider'>or continue with email</div>
+    <form class='auth-form' id='emailForm'>
+      <input id='authName' placeholder='Your name (for signup only)' style='display:none;' type='text'/>
+      <input id='authEmail' placeholder='Email address' required='required' type='email'/>
+      <input id='authPassword' placeholder='Password' required='required' type='password'/>
+      <button id='emailSubmit' type='submit'>Login</button>
+    </form>
+    <p class='auth-switch'><a href='#' id='forgotLink'>Forgot Password?</a> &#160;&#183;&#160; <a href='#' id='authToggle'>New here? Create an account</a></p>
+    <p class='auth-note'>Browsing is free — download works with or without login. Your login stays saved on this device (no auto-logout).</p>
+    <div id='guestDownloadWrap' style='display:none; margin-top:14px; text-align:center;'>
+      <button class='btn btn-ghost' id='guestDownloadBtn' type='button' style='width:100%;'>Continue as Guest — Download without login</button>
+      <p style='font-size:13px; color:#6b7280; margin-top:8px;'>No account needed. Your download starts right away.</p>
+    </div>
+    <form class='auth-form' id='resetForm' style='display:none;'>
+      <p style='font-size:14px;'>Enter your new password twice to verify it:</p>
+      <input id='resetPassword1' placeholder='New password' required='required' type='password'/>
+      <input id='resetPassword2' placeholder='Confirm new password' required='required' type='password'/>
+      <button id='resetSubmit' type='submit'>Update password</button>
+    </form>
+    <div id='downloadReady' style='display:none; margin-top:14px; text-align:center;'>
+      <p style='margin-bottom:10px;'>You are logged in. Your download is ready:</p>
+      <a class='download-btn-big' href='#' id='downloadReadyBtn'>Download APK</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Admin panel (admins only) ================= -->
+<div class='admin-panel' id='adminPanel'>
+  <div class='admin-top'>
+    <h2>Morph APK &#8212; Admin Panel</h2>
+    <span class='admin-welcome' id='adminWelcome'>Welcome, Mr Fayyaz</span>
+    <button class='btn btn-ghost' id='adminClose' type='button'>Close</button>
+    <button class='btn btn-ghost' id='adminLogout' type='button'>Logout</button>
+  </div>
+  <div class='setup-box' id='adminSetupBox'>
+    <b>Setup checklist</b> — do these once (see BUILD_NOTE.md for details):
+    <ul>
+      <li>Firebase config pasted in this template (FIREBASE_* placeholders).</li>
+      <li>Admin email added to the Firestore <b>admins</b> collection (or the ADMIN_EMAIL_TO_CONFIGURE list in the template config).</li>
+      <li>Blogger API: Google Cloud project with the Blogger API enabled + an OAuth Client ID pasted (BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE). Then press <b>Connect Blogger</b> and sign in with the blog-owner Google account.</li>
+      <li>GitHub login: GitHub OAuth App created; its Client ID + Client Secret entered in the Firebase console (Authentication &gt; Sign-in method &gt; GitHub).</li>
+    </ul>
+  </div>
+  <div class='admin-tabs'>
+    <button class='admin-tab active' data-tab='posts' type='button'>Posts</button>
+    <button class='admin-tab' data-tab='editor' type='button'>New / Edit Post</button>
+    <button class='admin-tab' data-tab='categories' type='button'>Categories</button>
+  </div>
+
+  <div class='admin-body' id='tab-posts'>
+    <h3>All posts</h3>
+    <p><button class='btn btn-primary' id='connectBloggerBtn' type='button'>Connect Blogger (owner login)</button> &#160; <span id='bloggerStatus'>Blogger not connected</span></p>
+    <p style='margin-top:10px;'><button class='btn btn-ghost' id='refreshPostsBtn' type='button'>Refresh list</button> &#160; <button class='btn btn-primary' id='newPostBtn' type='button'>+ New Post</button></p>
+    <table class='admin-table'>
+      <thead><tr><th>Title</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+      <tbody id='adminPostsBody'><tr><td colspan='4'>Connect Blogger to load posts.</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class='admin-body' id='tab-editor' style='display:none;'>
+    <h3 id='editorTitle'>New app post</h3>
+    <form id='postForm'>
+      <input id='postId' type='hidden'/>
+      <label for='fTitle'>App name (post title) *</label>
+      <input id='fTitle' required='required' type='text'/>
+      <label for='fShort'>One-line description *</label>
+      <input id='fShort' required='required' type='text'/>
+      <label for='fCategory'>Category *</label>
+      <select id='fCategory'></select>
+      <label>Sections / display (admin controls where this post appears)</label>
+      <div class='check-row' id='fSections'>
+        <label><input type='checkbox' value='Featured'/> Featured (slider)</label>
+        <label><input type='checkbox' value='Editors Choice'/> Editor&#8217;s Choice badge</label>
+        <label><input type='checkbox' value='Trending'/> Trending</label>
+        <label><input type='checkbox' value='Games'/> Games row</label>
+        <label><input type='checkbox' value='Sports'/> Sports row</label>
+        <label><input type='checkbox' value='Tools'/> Tools row</label>
+        <label><input type='checkbox' value='Popular'/> Popular row</label>
+      </div>
+      <label for='fDisplayDate'>Display date (controls ordering — newest first)</label>
+      <input id='fDisplayDate' type='date'/>
+      <label for='fIcon'>App icon image URL *</label>
+      <input id='fIcon' placeholder='https://... (upload in Blogger and paste the URL)' required='required' type='url'/>
+      <label for='fVersion'>Version</label>
+      <input id='fVersion' placeholder='e.g. 9.2.8.2978' type='text'/>
+      <label for='fSize'>Size</label>
+      <input id='fSize' placeholder='e.g. 25 MB' type='text'/>
+      <label for='fAndroid'>Android version required</label>
+      <input id='fAndroid' placeholder='e.g. Android 7.0+' type='text'/>
+      <label for='fRating'>Star rating (0–5)</label>
+      <input id='fRating' max='5' min='0' placeholder='e.g. 4.3' step='0.1' type='number'/>
+      <label for='fRatingsCount'>Number of ratings</label>
+      <input id='fRatingsCount' placeholder='e.g. 2370' type='text'/>
+      <label for='fDownloads'>Downloads count</label>
+      <input id='fDownloads' placeholder='e.g. 51.4M' type='text'/>
+      <label for='fDownload'>APK download link (ADMIN ONLY) * — this link is attached to the Download button. The APK file itself is NOT uploaded here.</label>
+      <input id='fDownload' placeholder='https://... direct download link for the APK' required='required' type='url'/>
+      <label>Screenshots (up to 6 image URLs)</label>
+      <input class='fShot' placeholder='Screenshot 1 URL' type='url'/>
+      <input class='fShot' placeholder='Screenshot 2 URL' type='url'/>
+      <input class='fShot' placeholder='Screenshot 3 URL' type='url'/>
+      <input class='fShot' placeholder='Screenshot 4 URL' type='url'/>
+      <input class='fShot' placeholder='Screenshot 5 URL' type='url'/>
+      <input class='fShot' placeholder='Screenshot 6 URL' type='url'/>
+      <p style='font-size:13px; color:#6b7280; margin-top:6px;'>Upload images in the Blogger dashboard (or any image host) and paste their URLs above. Optional: upload one image to Firebase Storage (needs the Blaze plan — see BUILD_NOTE.md): <input id='fImageFile' type='file' accept='image/*'/> <button class='btn btn-ghost' id='uploadImageBtn' type='button'>Upload to Storage</button></p>
+      <label for='fYoutube'>YouTube video link (optional — this app&#8217;s video)</label>
+      <input id='fYoutube' placeholder='https://www.youtube.com/watch?v=...' type='url'/>
+      <label for='fDescription'>Long description (HTML allowed — headings, paragraphs, lists)</label>
+      <textarea id='fDescription' placeholder='Write the full app description here. You can use simple HTML like &lt;h2&gt;, &lt;p&gt;, &lt;b&gt;, &lt;ul&gt;&lt;li&gt;.'></textarea>
+      <label>Old versions (optional — shown in the Old Versions list)</label>
+      <div id='oldVerList'></div>
+      <p><button class='btn btn-ghost' id='addOldVerBtn' type='button'>+ Add old version</button></p>
+      <label for='fStatus'>Status</label>
+      <select id='fStatus'><option value='LIVE'>Publish now</option><option value='DRAFT'>Save as draft</option></select>
+      <div class='btn-row'>
+        <button class='btn btn-primary' id='savePostBtn' type='submit'>Save &amp; Publish Post</button>
+        <button class='btn btn-danger' id='deletePostBtn' style='display:none;' type='button'>Delete Post</button>
+        <button class='btn btn-ghost' id='cancelPostBtn' type='button'>Cancel</button>
+      </div>
+      <p id='postFormMsg' style='margin-top:10px; font-size:14px;'></p>
+    </form>
+  </div>
+
+  <div class='admin-body' id='tab-categories' style='display:none;'>
+    <h3>Categories</h3>
+    <p style='font-size:14px; color:#6b7280;'>Categories are managed here (stored in Firestore). They appear in the site menu and in the post form. Renaming or deleting a category does NOT change the labels already saved on old posts — re-save those posts to update them.</p>
+    <div id='categoryList'></div>
+    <p style='margin-top:14px;'><input id='newCategoryName' placeholder='New category name' type='text' style='max-width:300px;'/> &#160; <button class='btn btn-primary' id='addCategoryBtn' type='button'>Add category</button></p>
+  </div>
+</div>
+
+<!-- Google Identity Services (for the Blogger API owner login in the admin panel). -->
+<script async='async' defer='defer' src='https://accounts.google.com/gsi/client'></script>
+
+<script type='module'>//<![CDATA[
+// ============================================================
+// Morph APK — client-side app (Firebase Auth + Firestore +
+// Blogger API v3). ORIGINAL code for the Morph APK site.
+// ============================================================
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, fetchSignInMethodsForEmail, verifyPasswordResetCode, confirmPasswordReset, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, addDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js';
+
+// ---------------- CONFIG — REPLACE ALL PLACEHOLDERS ----------------
+const MORPH_CONFIG = {
+  // Morph APK blog ID (from the Blogger dashboard). Change only if the blog changes.
+  blogId: '5681982990655644127',
+  blogUrl: 'https://morphmedia1.blogspot.com',
+  // Hosted logo/icon URLs (same values as the LOGO_URL_TO_REPLACE and
+  // LOGO_ICON_URL_TO_REPLACE placeholders used in the page header).
+  logoUrl: 'LOGO_URL_TO_REPLACE',
+  iconUrl: 'LOGO_ICON_URL_TO_REPLACE',
+  // Admin display name shown in the admin panel greeting.
+  adminDisplayName: 'Mr Fayyaz',
+  // Bootstrap admin email(s). The admin Gmail is collected separately through the
+  // secure form; until then this stays a placeholder. After the first admin signs
+  // in, manage admins in the Firestore "admins" collection instead.
+  adminEmailsBootstrap: ['ADMIN_EMAIL_TO_CONFIGURE'],
+  // Firebase web config — create a Web app in the Firebase console and paste its
+  // values here. Do NOT use the New Flex Android API key here: it is restricted
+  // to Android apps and will not work on the web. See BUILD_NOTE.md.
+  firebaseConfig: {
+    apiKey: 'FIREBASE_WEB_API_KEY_TO_REPLACE',
+    authDomain: 'FIREBASE_AUTH_DOMAIN_TO_REPLACE',
+    projectId: 'FIREBASE_PROJECT_ID_TO_REPLACE',
+    storageBucket: 'FIREBASE_STORAGE_BUCKET_TO_REPLACE',
+    messagingSenderId: 'FIREBASE_MESSAGING_SENDER_ID_TO_REPLACE',
+    appId: 'FIREBASE_APP_ID_TO_REPLACE'
+  },
+  // Google Cloud OAuth Client ID (Web application) for the Blogger API.
+  // Created in Google Cloud Console with the Blogger API enabled and the
+  // authorized JavaScript origin set to the blog URL. See BUILD_NOTE.md.
+  bloggerOAuthClientId: 'BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE'
+};
+
+const firebaseReady = MORPH_CONFIG.firebaseConfig.apiKey !== 'FIREBASE_WEB_API_KEY_TO_REPLACE';
+let app = null, auth = null, db = null, storage = null;
+let currentUser = null, isAdminUser = false, pendingDownloadUrl = null, authMode = 'login', resetOobCode = null;
+
+if (firebaseReady) {
+  try {
+    app = initializeApp(MORPH_CONFIG.firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    storage = getStorage(app);
+    // PERSISTENT LOGIN: LOCAL persistence — the session survives closing and
+    // reopening the site. There is no auto-logout.
+    setPersistence(auth, browserLocalPersistence).catch(function (e) { console.warn('Morph APK: persistence setup failed', e); });
+    onAuthStateChanged(auth, onAuthChanged);
+  } catch (e) { console.warn('Morph APK: Firebase init failed', e); }
+} else {
+  console.warn('Morph APK: Firebase is not configured yet. Replace the FIREBASE_* placeholders in the template (see BUILD_NOTE.md). Login buttons will show a setup message.');
+}
+
+// ---------------- Helpers ----------------
+function $(id) { return document.getElementById(id); }
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function showError(msg) { var el = $('authError'); el.textContent = msg; el.classList.add('show'); hideSuccess(); }
+function hideError() { var el = $('authError'); el.textContent = ''; el.classList.remove('show'); }
+function showSuccess(msg) { var el = $('authSuccess'); el.textContent = msg; el.classList.add('show'); }
+function hideSuccess() { var el = $('authSuccess'); el.textContent = ''; el.classList.remove('show'); }
+function friendlyAuthError(e) {
+  var code = (e && e.code) || '';
+  if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Wrong email or password. Please try again.';
+  if (code === 'auth/email-already-in-use') return 'An account with this email already exists. Please login instead.';
+  if (code === 'auth/weak-password') return 'Password must be at least 6 characters.';
+  if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+  if (code === 'auth/popup-closed-by-user') return 'The sign-in window was closed. Please try again.';
+  if (code === 'auth/operation-not-allowed') return 'This sign-in method is not enabled yet. The site owner needs to enable it in the Firebase console.';
+  if (code === 'auth/account-exists-with-different-credential') return 'This email is already registered with a different sign-in method. Please use that method.';
+  return (e && e.message) ? e.message : 'Something went wrong. Please try again.';
+}
+
+// ---------------- Auth state / header ----------------
+async function onAuthChanged(user) {
+  currentUser = user;
+  var loginLink = $('loginLink'), chip = $('userChip'), logoutBtn = $('logoutBtn'), adminLink = $('adminLink');
+  if (user) {
+    var name = user.displayName || user.email || 'User';
+    loginLink.style.display = 'none';
+    chip.style.display = ''; chip.textContent = name;
+    logoutBtn.style.display = '';
+    await saveUserDoc(user, user.providerData && user.providerData[0] ? user.providerData[0].providerId : 'password');
+    isAdminUser = await checkAdmin(user);
+    adminLink.style.display = isAdminUser ? '' : 'none';
+    if (isAdminUser) { $('adminWelcome').textContent = 'Welcome, ' + (user.displayName || MORPH_CONFIG.adminDisplayName); }
+    // DOWNLOAD-GATED LOGIN: if the user clicked Download while logged out and
+    // then logged in, show the ready-to-download button (a real click, so no
+    // popup blocker can stop it).
+    if (pendingDownloadUrl) {
+      $('downloadReadyBtn').href = pendingDownloadUrl;
+      $('downloadReady').style.display = 'block';
+      openAuthModal('login');
+    }
+  } else {
+    isAdminUser = false;
+    loginLink.style.display = '';
+    chip.style.display = 'none'; logoutBtn.style.display = 'none'; adminLink.style.display = 'none';
+  }
+}
+
+// Save signup/login user data so the user can log in anytime (Auth + Firestore "users").
+async function saveUserDoc(user, provider) {
+  if (!db) return;
+  try {
+    await setDoc(doc(db, 'users', user.uid), {
+      email: user.email || '',
+      displayName: user.displayName || '',
+      provider: provider || '',
+      lastLoginAt: serverTimestamp(),
+      createdAt: serverTimestamp()
+    }, { merge: true });
+  } catch (e) { console.warn('Morph APK: could not save user doc', e); }
+}
+
+// Admin role: bootstrap email list OR the Firestore "admins" collection.
+// The owner grants admin approval by adding an email to "admins" (doc with
+// field "email", or a doc whose ID is the user's UID).
+async function checkAdmin(user) {
+  if (!user || !user.email) return false;
+  if (MORPH_CONFIG.adminEmailsBootstrap.indexOf(user.email) !== -1) return true;
+  if (!db) return false;
+  try {
+    var byUid = await getDoc(doc(db, 'admins', user.uid));
+    if (byUid.exists()) return true;
+    var q = query(collection(db, 'admins'), where('email', '==', user.email));
+    var snap = await getDocs(q);
+    return !snap.empty;
+  } catch (e) { console.warn('Morph APK: admin check failed', e); return false; }
+}
+
+// ---------------- Auth modal ----------------
+function openAuthModal(mode, context) {
+  authMode = mode || 'login';
+  hideError(); hideSuccess();
+  $('authTitle').textContent = authMode === 'signup' ? 'Create your Morph APK account' : 'Login to Morph APK';
+  $('emailSubmit').textContent = authMode === 'signup' ? 'Create Account' : 'Login';
+  $('authName').style.display = authMode === 'signup' ? '' : 'none';
+  $('forgotLink').style.display = authMode === 'signup' ? 'none' : '';
+  $('authToggle').textContent = authMode === 'signup' ? 'Already have an account? Login' : 'New here? Create an account';
+  $('authSub').textContent = context === 'download' ? 'Login to download, or continue as guest below. Your account stays logged in on this device.' : 'Your account stays logged in on this device.';
+  $('guestDownloadWrap').style.display = context === 'download' ? '' : 'none';
+  $('resetForm').style.display = 'none';
+  $('emailForm').style.display = '';
+  if (context !== 'download') { $('downloadReady').style.display = 'none'; }
+  $('authModal').classList.add('open');
+}
+function closeAuthModal() { $('authModal').classList.remove('open'); }
+
+async function doGoogleLogin() {
+  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
+  hideError();
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); closeAuthModal(); }
+  catch (e) { showError(friendlyAuthError(e)); }
+}
+async function doGithubLogin() {
+  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
+  hideError();
+  try { await signInWithPopup(auth, new GithubAuthProvider()); closeAuthModal(); }
+  catch (e) { showError(friendlyAuthError(e)); }
+}
+async function doEmailAuth(ev) {
+  ev.preventDefault();
+  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
+  var email = $('authEmail').value.trim(), pw = $('authPassword').value;
+  hideError(); hideSuccess();
+  try {
+    if (authMode === 'signup') {
+      var cred = await createUserWithEmailAndPassword(auth, email, pw);
+      var nm = $('authName').value.trim();
+      if (nm) { try { await updateProfile(cred.user, { displayName: nm }); } catch (e2) {} }
+      await saveUserDoc(cred.user, 'password');
+    } else {
+      await signInWithEmailAndPassword(auth, email, pw);
+    }
+    closeAuthModal();
+  } catch (e) { showError(friendlyAuthError(e)); }
+}
+// FORGOT PASSWORD: user enters the Gmail their account was made with.
+// FIRST checks whether an account exists on that Gmail
+// (fetchSignInMethodsForEmail): if not, shows "This account is not
+// registered on this Gmail" and sends nothing. If it exists, a reset link
+// is emailed; the link opens this blog, where the user enters the NEW
+// password TWICE to verify it (see doResetPassword).
+// Email/password accounts only — Google/GitHub users sign in through
+// their provider.
+async function doForgotPassword(ev) {
+  ev.preventDefault();
+  var email = $('authEmail').value.trim();
+  hideError(); hideSuccess();
+  if (!email) { showError('Please enter your email address above first, then click "Forgot Password?".'); return; }
+  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
+  try {
+    var methods = await fetchSignInMethodsForEmail(auth, email);
+    if (!methods || !methods.length) { showError('This account is not registered on this Gmail. Please check the email address or create a new account.'); return; }
+    await sendPasswordResetEmail(auth, email, { url: MORPH_CONFIG.blogUrl + '/', handleCodeInApp: true });
+    showSuccess('Password reset link sent to ' + email + '. Open the link in that Gmail, then enter your new password twice to update it.');
+  } catch (e) { showError(friendlyAuthError(e)); }
+}
+// RESET PASSWORD (after clicking the emailed link): the new password is
+// entered TWICE (new + confirm, must match) before it is updated.
+async function doResetPassword(ev) {
+  ev.preventDefault();
+  var p1 = $('resetPassword1').value, p2 = $('resetPassword2').value;
+  hideError(); hideSuccess();
+  if (p1 !== p2) { showError('The two passwords do not match. Please enter the same new password twice.'); return; }
+  if (p1.length < 6) { showError('Password must be at least 6 characters.'); return; }
+  if (!resetOobCode) { showError('This reset link is invalid or has expired. Please request a new one from "Forgot Password?".'); return; }
+  try {
+    await verifyPasswordResetCode(auth, resetOobCode);
+    await confirmPasswordReset(auth, resetOobCode, p1);
+    showSuccess('Your password has been updated. You can now log in with your new password.');
+    $('resetForm').style.display = 'none';
+    $('emailForm').style.display = '';
+    $('googleBtn').style.display = '';
+    $('githubBtn').style.display = '';
+    $('authTitle').textContent = 'Login to Morph APK';
+    $('authSub').textContent = 'Your account stays logged in on this device.';
+    resetOobCode = null;
+    history.replaceState(null, '', location.pathname);
+  } catch (e) { showError(friendlyAuthError(e)); }
+}
+// RESET LINK HANDLING: the reset email links back to this blog with
+// ?mode=resetPassword&oobCode=... — open the modal in reset mode.
+function handleResetLinkOnLoad() {
+  var q = new URLSearchParams(location.search);
+  if (q.get('mode') !== 'resetPassword' || !q.get('oobCode')) return;
+  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
+  resetOobCode = q.get('oobCode');
+  openAuthModal('login', 'reset');
+  $('emailForm').style.display = 'none';
+  $('googleBtn').style.display = 'none';
+  $('githubBtn').style.display = 'none';
+  $('forgotLink').style.display = 'none';
+  $('authTitle').textContent = 'Set a new password';
+  $('authSub').textContent = 'Enter your new password twice to verify it.';
+  $('resetForm').style.display = '';
+}
+async function doLogout() { if (auth) { try { await signOut(auth); } catch (e) {} } closeAdminPanel(); }
+
+// ---------------- Download (login offered, never required) ----------------
+// GUEST MODE: anyone can browse and download without an account. Clicking
+// Download while logged out opens the login modal, which also offers
+// "Continue as Guest" — the download is never blocked. Logged-in users
+// download directly.
+function handleDownloadClick(ev) {
+  var url = ev.currentTarget.getAttribute('href');
+  if (!url || url === '#') { ev.preventDefault(); return; }
+  if (!currentUser) {
+    ev.preventDefault();
+    pendingDownloadUrl = url;
+    openAuthModal('login', 'download');
+  }
+  // logged-in users: the link works directly, no prompt.
+}
+
+// ---------------- App page rendering (item page) ----------------
+// Reads the hidden .morph-app-meta block inside the post body (written by
+// the admin panel) and builds the Uptodown-style app page around it.
+function parseMetaFromElement(root) {
+  if (!root) return null;
+  var el = root.querySelector('.morph-app-meta');
+  if (!el) return null;
+  try { return JSON.parse(el.getAttribute('data-app') || '{}'); } catch (e) { return null; }
+}
+function starsText(rating) {
+  var r = parseFloat(rating) || 0, out = '';
+  for (var i = 1; i <= 5; i++) { out += (r >= i - 0.25) ? '\u2605' : '\u2606'; }
+  return out;
+}
+function youtubeEmbedUrl(url) {
+  if (!url) return '';
+  var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? 'https://www.youtube-nocookie.com/embed/' + m[1] : '';
+}
+function renderAppPage() {
+  var article = document.querySelector('article.app-page');
+  if (!article) return;
+  var body = article.querySelector('.app-description');
+  var meta = parseMetaFromElement(body);
+  if (!meta) return; // plain post: leave the normal blog layout alone.
+  article.classList.add('has-app-data');
+  if (meta.icon) { var ic = $('appIcon'); if (ic) ic.src = meta.icon; }
+  if (meta.short) { var tg = $('appTagline'); if (tg) tg.textContent = meta.short; }
+  var rating = parseFloat(meta.rating) || 0;
+  var st = $('appStars'); if (st) st.textContent = starsText(rating);
+  var rt = $('appRatingText'); if (rt) rt.textContent = rating ? (rating + '/5' + (meta.ratingsCount ? ' (' + meta.ratingsCount + ' ratings)' : '')) : '';
+  // AUTO-SEO: enrich the head JSON-LD (id morphJsonLd) with version, rating and download URL.
+  var ldEl = document.getElementById('morphJsonLd');
+  if (ldEl) { try { var ld = JSON.parse(ldEl.textContent); if (meta.version) ld.softwareVersion = meta.version; if (rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(rating), bestRating: '5', ratingCount: meta.ratingsCount ? String(meta.ratingsCount) : '1' }; if (meta.download) ld.downloadUrl = meta.download; ldEl.textContent = JSON.stringify(ld); } catch (e) {} }
+  if (meta.downloads) { var dc = $('appDownloads'); if (dc) dc.textContent = meta.downloads + ' downloads'; }
+  var details = [];
+  if (meta.version) details.push('<span>Version: <b>' + escHtml(meta.version) + '</b></span>');
+  if (meta.size) details.push('<span>Size: <b>' + escHtml(meta.size) + '</b></span>');
+  if (meta.android) details.push('<span>Requires: <b>' + escHtml(meta.android) + '</b></span>');
+  details.push('<span>Price: <b>Free</b></span>');
+  var det = $('appDetails'); if (det) det.innerHTML = details.join('');
+  // Download button: the admin-provided link is attached here (admin panel only).
+  var dl = $('downloadBtn');
+  if (dl) {
+    if (meta.download) { dl.href = meta.download; dl.addEventListener('click', handleDownloadClick); }
+    else { dl.href = '#'; dl.classList.add('disabled'); dl.textContent = 'Download link not set'; }
+  }
+  // Screenshots gallery (up to 6 images).
+  var shots = (meta.screenshots || []).filter(function (u) { return !!u; }).slice(0, 6);
+  var gal = $('appGallery');
+  if (gal) {
+    if (shots.length) { gal.innerHTML = shots.map(function (u) { return '<img src="' + escAttr(u) + '" alt="Screenshot" loading="lazy"/>'; }).join(''); }
+    else { var gw = $('galleryWrap'); if (gw) gw.style.display = 'none'; }
+  }
+  // Optional YouTube video.
+  var emb = youtubeEmbedUrl(meta.youtube);
+  if (emb) { var vid = $('appVideo'); if (vid) vid.innerHTML = '<iframe src="' + escAttr(emb) + '" allowfullscreen="allowfullscreen" title="App video"></iframe>'; }
+  else { var vw = $('videoWrap'); if (vw) vw.style.display = 'none'; }
+  // Hide the icon image that the admin panel puts first in the post body
+  // (the icon is already shown in the app hero above).
+  if (body && meta.icon) {
+    var firstImg = body.querySelector('img');
+    if (firstImg && firstImg.getAttribute('src') === meta.icon) { firstImg.style.display = 'none'; }
+  }
+  // Additional Details table.
+  var rows = [];
+  if (meta.short) rows.push(['Description', meta.short]);
+  if (meta.version) rows.push(['Latest version', meta.version]);
+  if (meta.size) rows.push(['Size', meta.size]);
+  if (meta.android) rows.push(['Android version', meta.android]);
+  if (meta.downloads) rows.push(['Downloads', meta.downloads]);
+  if (meta.category) rows.push(['Category', meta.category]);
+  rows.push(['Price', 'Free']);
+  var tbl = $('appDetailsTable');
+  if (tbl) tbl.innerHTML = rows.map(function (r) { return '<tr><th>' + escHtml(r[0]) + '</th><td>' + escHtml(r[1]) + '</td></tr>'; }).join('');
+  // Old Versions list (admin-entered; each row links to that version's download).
+  var ov = meta.oldVersions || [];
+  var ovWrap = $('oldVersionsWrap'), ovList = $('oldVersionsList');
+  if (ovWrap && ovList) {
+    if (ov.length) {
+      ovList.innerHTML = ov.map(function (v) {
+        var link = v.url ? '<a href="' + escAttr(v.url) + '" target="_blank" rel="noopener">Download</a>' : '';
+        return '<div class="version-row"><span class="v-type">' + escHtml(v.type || 'apk') + '</span><span class="v-num">' + escHtml(v.version || '') + '</span><span class="v-meta">Android ' + escHtml(v.android || '') + ' &#183; ' + escHtml(v.date || '') + '</span>' + link + '</div>';
+      }).join('');
+    } else { ovWrap.style.display = 'none'; }
+  }
+  // Related apps: same category, from the Blogger feed.
+  var cat = meta.category || '';
+  if (cat) {
+    fetch('/feeds/posts/default/-/' + encodeURIComponent(cat) + '?alt=json&max-results=9').then(function (r) { return r.json(); }).then(function (j) {
+      var grid = $('relatedGrid'); if (!grid || !j.feed || !j.feed.entry) return;
+      var selfId = article.id.replace('post-', '');
+      var cards = j.feed.entry.filter(function (e) { return (e.id.$t || '').indexOf('post-' + selfId) === -1; }).slice(0, 6).map(function (e) {
+        var title = e.title.$t, url = '', thumb = MORPH_CONFIG.iconUrl;
+        (e.link || []).forEach(function (l) { if (l.rel === 'alternate') url = l.href; });
+        if (e['media$thumbnail']) thumb = e['media$thumbnail'].url;
+        return '<article class="app-card"><a class="app-card-link" href="' + escAttr(url) + '"><img class="app-icon" src="' + escAttr(thumb) + '" alt="' + escAttr(title) + '"/><h3 class="app-name">' + escHtml(title) + '</h3></a><a class="app-dl" href="' + escAttr(url) + '">Download</a></article>';
+      }).join('');
+      if (cards) grid.innerHTML = cards; else { var rw = $('relatedWrap'); if (rw) rw.style.display = 'none'; }
+    }).catch(function () { var rw = $('relatedWrap'); if (rw) rw.style.display = 'none'; });
+  } else { var rw2 = $('relatedWrap'); if (rw2) rw2.style.display = 'none'; }
+}
+
+// ---------------- Feed enrichment (ratings, icons, row/slider fallback) ----------------
+// Blogger only sends a limited number of posts per homepage render, so JS tops
+// up the rows from the public JSON feed. Server-rendered cards stay as the
+// fallback if this fetch fails.
+function feedEntriesToMeta(entry) {
+  var content = (entry.content && entry.content.$t) || '';
+  var m = { id: '', title: entry.title.$t, url: '', meta: null };
+  (entry.link || []).forEach(function (l) { if (l.rel === 'alternate') m.url = l.href; });
+  var idm = (entry.id.$t || '').match(/post-(\d+)/);
+  if (idm) m.id = idm[1];
+  if (content.indexOf('morph-app-meta') !== -1) {
+    try {
+      var doc = new DOMParser().parseFromString(content, 'text/html');
+      m.meta = parseMetaFromElement(doc.body);
+    } catch (e) {}
+  }
+  return m;
+}
+function enrichCards() {
+  fetch('/feeds/posts/default?alt=json&max-results=150').then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.feed || !j.feed.entry) return;
+    var items = j.feed.entry.map(feedEntriesToMeta);
+    var byId = {};
+    items.forEach(function (it) { if (it.id) byId[it.id] = it; });
+    // Fill ratings + icons on server-rendered cards.
+    document.querySelectorAll('.app-card[data-post-id]').forEach(function (card) {
+      var it = byId[card.getAttribute('data-post-id')];
+      if (!it || !it.meta) return;
+      var rt = card.querySelector('.rating-text');
+      if (rt && it.meta.rating) rt.textContent = it.meta.rating + '/5' + (it.meta.ratingsCount ? ' (' + it.meta.ratingsCount + ')' : '');
+      var img = card.querySelector('img.app-icon');
+      if (img && it.meta.icon && img.getAttribute('src') === MORPH_CONFIG.iconUrl) img.src = it.meta.icon;
+    });
+    // Slider fallback: if no Featured posts were rendered, show the newest apps.
+    var slider = $('heroSlider');
+    if (slider && slider.children.length === 0) {
+      slider.innerHTML = items.slice(0, 5).map(function (it) {
+        var icon = (it.meta && it.meta.icon) || MORPH_CONFIG.iconUrl;
+        return '<a class="slide" href="' + escAttr(it.url) + '"><img src="' + escAttr(icon) + '" alt="' + escAttr(it.title) + '"/><span><span class="badge">Featured</span><h3>' + escHtml(it.title) + '</h3><p>' + escHtml(it.meta && it.meta.short ? it.meta.short : '') + '</p></span></a>';
+      }).join('');
+    }
+    // Row fallback: fill any label row whose grid came back empty.
+    [['row-trending', 'Trending'], ['row-games', 'Games'], ['row-sports', 'Sports'], ['row-tools', 'Tools'], ['row-popular', 'Popular']].forEach(function (pair) {
+      var sec = $(pair[0]); if (!sec) return;
+      var grid = sec.querySelector('.app-grid');
+      if (!grid || grid.children.length > 0) return;
+      var label = pair[1].toLowerCase();
+      var matches = items.filter(function (it) {
+        var cats = [];
+        return (it.meta && it.meta.category && it.meta.category.toLowerCase() === label) || (it.meta && (it.meta.sections || []).map(function (s) { return s.toLowerCase(); }).indexOf(label) !== -1);
+      }).slice(0, 12);
+      if (!matches.length) return;
+      grid.innerHTML = matches.map(function (it) {
+        var icon = (it.meta && it.meta.icon) || MORPH_CONFIG.iconUrl;
+        var rating = (it.meta && it.meta.rating) ? it.meta.rating + '/5' : '';
+        return '<article class="app-card" data-post-id="' + escAttr(it.id) + '"><a class="app-card-link" href="' + escAttr(it.url) + '"><img class="app-icon" src="' + escAttr(icon) + '" alt="' + escAttr(it.title) + '"/><h3 class="app-name">' + escHtml(it.title) + '</h3><p class="app-desc">' + escHtml(it.meta && it.meta.short ? it.meta.short : '') + '</p><span class="app-rating">\u2605\u2605\u2605\u2605\u2605 <small class="rating-text">' + escHtml(rating) + '</small></span></a><a class="app-dl" href="' + escAttr(it.url) + '">Download</a></article>';
+      }).join('');
+    });
+  }).catch(function (e) { console.warn('Morph APK: feed enrichment failed', e); });
+}
+
+// ---------------- Categories bar ----------------
+var FALLBACK_CATEGORIES = ['Apps', 'Games', 'Sports', 'Tools', 'Music', 'Video', 'Education', 'Communication', 'Photography', 'Finance'];
+async function renderCategories() {
+  var bar = $('catBar'); if (!bar) return;
+  var names = FALLBACK_CATEGORIES.slice();
+  if (db) {
+    try {
+      var snap = await getDocs(collection(db, 'categories'));
+      var list = [];
+      snap.forEach(function (d) { var v = d.data(); if (v && v.name) list.push({ name: v.name, order: (typeof v.order === 'number' ? v.order : 99) }); });
+      if (list.length) {
+        list.sort(function (a, b) { return a.order - b.order || (a.name < b.name ? -1 : 1); });
+        names = list.map(function (c) { return c.name; });
+      }
+    } catch (e) { console.warn('Morph APK: categories load failed', e); }
+  }
+  bar.innerHTML = names.map(function (n) { return '<a href="/search/label/' + encodeURIComponent(n) + '">' + escHtml(n) + '</a>'; }).join('');
+}
+
+// ---------------- Admin panel ----------------
+var bloggerAccessToken = sessionStorage.getItem('morph_blogger_token') || '';
+var bloggerTokenClient = null;
+function openAdminPanel() {
+  if (!currentUser) { openAuthModal('login'); return; }
+  if (!isAdminUser) { alert('Only an admin can open the Admin Panel.'); return; }
+  $('adminPanel').classList.add('open');
+  $('adminWelcome').textContent = 'Welcome, ' + (currentUser.displayName || MORPH_CONFIG.adminDisplayName);
+  fillCategorySelect();
+  loadCategoriesAdmin();
+  if (bloggerAccessToken) { $('bloggerStatus').textContent = 'Blogger connected'; loadAdminPosts(); }
+}
+function closeAdminPanel() { $('adminPanel').classList.remove('open'); }
+function switchAdminTab(name) {
+  document.querySelectorAll('.admin-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === name); });
+  ['posts', 'editor', 'categories'].forEach(function (n) { var el = $('tab-' + n); if (el) el.style.display = (n === name) ? '' : 'none'; });
+}
+function initBloggerOAuth() {
+  if (!window.google || !google.accounts || !google.accounts.oauth2) { console.warn('Morph APK: Google Identity Services not loaded yet.'); return false; }
+  if (MORPH_CONFIG.bloggerOAuthClientId === 'BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE') { $('bloggerStatus').textContent = 'Blogger OAuth Client ID not set yet (see BUILD_NOTE.md).'; return false; }
+  if (!bloggerTokenClient) {
+    bloggerTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: MORPH_CONFIG.bloggerOAuthClientId,
+      scope: 'https://www.googleapis.com/auth/blogger',
+      callback: function (resp) {
+        if (resp && resp.access_token) {
+          bloggerAccessToken = resp.access_token;
+          sessionStorage.setItem('morph_blogger_token', bloggerAccessToken);
+          $('bloggerStatus').textContent = 'Blogger connected';
+          loadAdminPosts();
+        } else { $('bloggerStatus').textContent = 'Blogger connection failed. Please try again.'; }
+      }
+    });
+  }
+  return true;
+}
+function connectBlogger() {
+  if (!initBloggerOAuth()) return;
+  bloggerTokenClient.requestAccessToken({ prompt: 'consent' });
+}
+async function bloggerFetch(path, options) {
+  options = options || {};
+  options.headers = Object.assign({ 'Authorization': 'Bearer ' + bloggerAccessToken, 'Content-Type': 'application/json' }, options.headers || {});
+  var res = await fetch('https://blogger.googleapis.com/v3' + path, options);
+  if (res.status === 401) { bloggerAccessToken = ''; sessionStorage.removeItem('morph_blogger_token'); $('bloggerStatus').textContent = 'Blogger session expired — press Connect Blogger again.'; throw new Error('Blogger authorization expired. Please press Connect Blogger again.'); }
+  if (!res.ok) { var t = ''; try { t = await res.text(); } catch (e) {} throw new Error('Blogger API error ' + res.status + ': ' + t); }
+  if (res.status === 204) return null;
+  return res.json();
+}
+async function loadAdminPosts() {
+  var body = $('adminPostsBody');
+  if (!bloggerAccessToken) { body.innerHTML = '<tr><td colspan="4">Press "Connect Blogger" first (owner login).</td></tr>'; return; }
+  body.innerHTML = '<tr><td colspan="4">Loading posts...</td></tr>';
+  try {
+    var live = await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts?fetchImages=true&maxResults=50&status=LIVE');
+    var rows = (live.items || []).map(function (p) { return { id: p.id, title: p.title, status: 'LIVE', updated: p.updated }; });
+    body.innerHTML = rows.length ? rows.map(function (r) {
+      return '<tr><td>' + escHtml(r.title) + '</td><td>' + r.status + '</td><td>' + escHtml((r.updated || '').slice(0, 10)) + '</td><td><button class="btn btn-ghost" data-edit="' + escAttr(r.id) + '" type="button">Edit</button> <button class="btn btn-danger" data-del="' + escAttr(r.id) + '" type="button">Delete</button></td></tr>';
+    }).join('') : '<tr><td colspan="4">No posts yet.</td></tr>';
+    body.querySelectorAll('[data-edit]').forEach(function (b) { b.addEventListener('click', function () { openPostForm(b.getAttribute('data-edit')); }); });
+    body.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { deletePost(b.getAttribute('data-del')); }); });
+  } catch (e) { body.innerHTML = '<tr><td colspan="4">' + escHtml(e.message) + '</td></tr>'; }
+}
+async function openPostForm(postId) {
+  switchAdminTab('editor');
+  $('postFormMsg').textContent = '';
+  $('deletePostBtn').style.display = 'none';
+  if (!postId) {
+    $('editorTitle').textContent = 'New app post';
+    $('postForm').reset(); $('postId').value = ''; $('oldVerList').innerHTML = '';
+    return;
+  }
+  try {
+    var p = await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts/' + postId);
+    $('editorTitle').textContent = 'Edit post';
+    $('postId').value = p.id;
+    $('fTitle').value = p.title || '';
+    var meta = parseMetaFromElement(new DOMParser().parseFromString(p.content || '', 'text/html').body);
+    var labels = p.labels || [];
+    var doc = new DOMParser().parseFromString(p.content || '', 'text/html');
+    var descEl = doc.body.cloneNode(true);
+    var md = descEl.querySelector('.morph-app-meta'); if (md) md.remove();
+    var firstImg = descEl.querySelector('img'); if (firstImg) firstImg.remove();
+    $('fDescription').value = descEl.innerHTML.trim();
+    if (meta) {
+      $('fShort').value = meta.short || '';
+      $('fIcon').value = meta.icon || '';
+      $('fVersion').value = meta.version || '';
+      $('fSize').value = meta.size || '';
+      $('fAndroid').value = meta.android || '';
+      $('fRating').value = meta.rating || '';
+      $('fRatingsCount').value = meta.ratingsCount || '';
+      $('fDownloads').value = meta.downloads || '';
+      $('fDownload').value = meta.download || '';
+      $('fYoutube').value = meta.youtube || '';
+      var shots = document.querySelectorAll('.fShot');
+      (meta.screenshots || []).forEach(function (u, i) { if (shots[i]) shots[i].value = u; });
+      $('oldVerList').innerHTML = '';
+      (meta.oldVersions || []).forEach(function (v) { addOldVerRow(v); });
+    }
+    if (meta && meta.category) $('fCategory').value = meta.category;
+    document.querySelectorAll('#fSections input[type="checkbox"]').forEach(function (cb) { cb.checked = labels.indexOf(cb.value) !== -1; });
+    if (p.published) { $('fDisplayDate').value = p.published.slice(0, 10); }
+    $('deletePostBtn').style.display = '';
+  } catch (e) { $('postFormMsg').textContent = e.message; }
+}
+function collectPostForm() {
+  var sections = [];
+  document.querySelectorAll('#fSections input[type="checkbox"]:checked').forEach(function (cb) { sections.push(cb.value); });
+  var shots = [];
+  document.querySelectorAll('.fShot').forEach(function (inp) { if (inp.value.trim()) shots.push(inp.value.trim()); });
+  var oldVers = [];
+  document.querySelectorAll('#oldVerList .oldver-row').forEach(function (row) {
+    var ins = row.querySelectorAll('input, select');
+    var v = { version: ins[0].value.trim(), type: ins[1].value, android: ins[2].value.trim(), date: ins[3].value, url: ins[4].value.trim() };
+    if (v.version) oldVers.push(v);
+  });
+  var labels = [];
+  var cat = $('fCategory').value;
+  if (cat) labels.push(cat);
+  sections.forEach(function (s) { if (labels.indexOf(s) === -1) labels.push(s); });
+  return {
+    title: $('fTitle').value.trim(),
+    short: $('fShort').value.trim(),
+    category: cat,
+    sections: sections,
+    labels: labels,
+    displayDate: $('fDisplayDate').value,
+    icon: $('fIcon').value.trim(),
+    version: $('fVersion').value.trim(),
+    size: $('fSize').value.trim(),
+    android: $('fAndroid').value.trim(),
+    rating: $('fRating').value.trim(),
+    ratingsCount: $('fRatingsCount').value.trim(),
+    downloads: $('fDownloads').value.trim(),
+    download: $('fDownload').value.trim(),
+    screenshots: shots,
+    youtube: $('fYoutube').value.trim(),
+    description: $('fDescription').value,
+    oldVersions: oldVers,
+    status: $('fStatus').value
+  };
+}
+// The post content: app icon image first (so Blogger picks it as the post's
+// featured image), then a hidden metadata block the template reads to build
+// the app page, then the long description.
+function buildPostContent(f) {
+  var meta = { short: f.short, category: f.category, sections: f.sections, icon: f.icon, version: f.version, size: f.size, android: f.android, rating: f.rating, ratingsCount: f.ratingsCount, downloads: f.downloads, download: f.download, screenshots: f.screenshots, youtube: f.youtube, oldVersions: f.oldVersions };
+  var html = '';
+  if (f.icon) html += '<p><img src="' + escAttr(f.icon) + '" alt="' + escAttr(f.title) + '"/></p>';
+  html += '<div class="morph-app-meta" style="display:none" data-app=\'' + escAttr(JSON.stringify(meta)) + '\'></div>';
+  html += f.description || ('<p>' + escHtml(f.short) + '</p>');
+  return html;
+}
+async function savePost(ev) {
+  ev.preventDefault();
+  var f = collectPostForm();
+  var msg = $('postFormMsg');
+  if (!f.title || !f.short || !f.icon || !f.download) { msg.textContent = 'Please fill in: app name, one-line description, icon URL and the APK download link.'; return; }
+  if (!bloggerAccessToken) { msg.textContent = 'Press "Connect Blogger" first (owner login) — posts are published through the owner\'s Blogger account.'; return; }
+  msg.textContent = 'Saving...';
+  var payload = { title: f.title, content: buildPostContent(f), labels: f.labels, status: f.status };
+  if (f.displayDate) payload.published = f.displayDate + 'T00:00:00+05:00';
+  try {
+    var id = $('postId').value;
+    if (id) { await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts/' + id, { method: 'PATCH', body: JSON.stringify(payload) }); msg.textContent = 'Post updated.'; }
+    else { await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts', { method: 'POST', body: JSON.stringify(payload) }); msg.textContent = 'Post published on the blog.'; }
+    loadAdminPosts();
+  } catch (e) { msg.textContent = e.message; }
+}
+async function deletePost(id) {
+  if (!confirm('Delete this post permanently?')) return;
+  if (!bloggerAccessToken) { alert('Press "Connect Blogger" first.'); return; }
+  try { await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts/' + id, { method: 'DELETE' }); loadAdminPosts(); }
+  catch (e) { alert(e.message); }
+}
+function addOldVerRow(v) {
+  v = v || {};
+  var row = document.createElement('div');
+  row.className = 'oldver-row';
+  row.innerHTML = '<input placeholder="Version e.g. 9.2.6.2785" type="text" value="' + escAttr(v.version || '') + '"/><select><option value="apk">apk</option><option value="xapk">xapk</option></select><input placeholder="Android e.g. 7.0" type="text" value="' + escAttr(v.android || '') + '"/><input type="date" value="' + escAttr(v.date || '') + '"/><input placeholder="Download URL (optional)" type="url" value="' + escAttr(v.url || '') + '"/>';
+  row.querySelector('select').value = v.type || 'apk';
+  $('oldVerList').appendChild(row);
+}
+async function fillCategorySelect() {
+  var sel = $('fCategory'); if (!sel) return;
+  var names = FALLBACK_CATEGORIES.slice();
+  if (db) {
+    try {
+      var snap = await getDocs(collection(db, 'categories'));
+      var list = [];
+      snap.forEach(function (d) { var v = d.data(); if (v && v.name) list.push(v.name); });
+      if (list.length) names = list;
+    } catch (e) {}
+  }
+  sel.innerHTML = names.map(function (n) { return '<option value="' + escAttr(n) + '">' + escHtml(n) + '</option>'; }).join('');
+}
+async function loadCategoriesAdmin() {
+  var box = $('categoryList'); if (!box) return;
+  if (!db) { box.innerHTML = '<p>Firebase is not configured yet, so categories cannot be managed here. Configure Firebase first (see BUILD_NOTE.md).</p>'; return; }
+  try {
+    var snap = await getDocs(collection(db, 'categories'));
+    var rows = [];
+    snap.forEach(function (d) { rows.push({ id: d.id, name: (d.data() && d.data().name) || '' }); });
+    box.innerHTML = rows.length ? '<table class="admin-table"><tbody>' + rows.map(function (r) {
+      return '<tr><td>' + escHtml(r.name) + '</td><td><button class="btn btn-ghost" data-rename="' + escAttr(r.id) + '" data-name="' + escAttr(r.name) + '" type="button">Rename</button> <button class="btn btn-danger" data-delcat="' + escAttr(r.id) + '" type="button">Delete</button></td></tr>';
+    }).join('') + '</tbody></table>' : '<p>No categories yet — add the first one below.</p>';
+    box.querySelectorAll('[data-rename]').forEach(function (b) { b.addEventListener('click', async function () {
+      var nn = prompt('Rename category:', b.getAttribute('data-name'));
+      if (nn && nn.trim()) { await updateDoc(doc(db, 'categories', b.getAttribute('data-rename')), { name: nn.trim() }); loadCategoriesAdmin(); fillCategorySelect(); renderCategories(); }
+    }); });
+    box.querySelectorAll('[data-delcat]').forEach(function (b) { b.addEventListener('click', async function () {
+      if (confirm('Delete this category? Posts already using it keep their old label until re-saved.')) { await deleteDoc(doc(db, 'categories', b.getAttribute('data-delcat'))); loadCategoriesAdmin(); fillCategorySelect(); renderCategories(); }
+    }); });
+  } catch (e) { box.innerHTML = '<p>' + escHtml(e.message) + '</p>'; }
+}
+async function uploadImageToStorage() {
+  var file = $('fImageFile').files && $('fImageFile').files[0];
+  if (!file) { alert('Choose an image file first.'); return; }
+  if (!storage || MORPH_CONFIG.firebaseConfig.storageBucket === 'FIREBASE_STORAGE_BUCKET_TO_REPLACE') {
+    alert('Firebase Storage is not configured. Image uploads need Firebase Storage, which needs the Blaze (pay-as-you-go) plan — it is not enabled. For now, upload the image in the Blogger dashboard and paste its URL into a screenshot field. See BUILD_NOTE.md.');
+    return;
+  }
+  try {
+    var path = 'morph-apk/' + Date.now() + '-' + file.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    var snap = await uploadBytes(ref(storage, path), file);
+    var url = await getDownloadURL(snap.ref);
+    var empty = Array.prototype.slice.call(document.querySelectorAll('.fShot')).find(function (i) { return !i.value.trim(); });
+    if (empty) empty.value = url; else alert('All 6 screenshot slots are full. Uploaded URL: ' + url);
+  } catch (e) { alert('Upload failed: ' + e.message); }
+}
+
+// ---------------- Wire everything up ----------------
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  if (t.id === 'navToggle') { $('siteNav').classList.toggle('open'); }
+  if (t.id === 'sliderPrev') { var s = $('heroSlider'); if (s) s.scrollBy({ left: -340, behavior: 'smooth' }); }
+  if (t.id === 'sliderNext') { var s2 = $('heroSlider'); if (s2) s2.scrollBy({ left: 340, behavior: 'smooth' }); }
+  if (t.id === 'loginLink' || t.id === 'footerLoginLink') { ev.preventDefault(); openAuthModal('login'); }
+  if (t.id === 'logoutBtn' || t.id === 'adminLogout') { doLogout(); }
+  if (t.id === 'adminLink') { ev.preventDefault(); openAdminPanel(); }
+  if (t.id === 'authClose') { closeAuthModal(); }
+  if (t.id === 'authToggle') { ev.preventDefault(); openAuthModal(authMode === 'login' ? 'signup' : 'login'); }
+  if (t.id === 'forgotLink') { doForgotPassword(ev); }
+  if (t.id === 'adminClose') { closeAdminPanel(); }
+  if (t.id === 'connectBloggerBtn') { connectBlogger(); }
+  if (t.id === 'refreshPostsBtn') { loadAdminPosts(); }
+  if (t.id === 'newPostBtn') { openPostForm(null); }
+  if (t.id === 'cancelPostBtn') { switchAdminTab('posts'); }
+  if (t.id === 'deletePostBtn') { var pid = $('postId').value; if (pid) deletePost(pid); }
+  if (t.id === 'addOldVerBtn') { addOldVerRow(); }
+  if (t.id === 'uploadImageBtn') { uploadImageToStorage(); }
+  if (t.id === 'addCategoryBtn') {
+    var nm = $('newCategoryName').value.trim();
+    if (!nm) return;
+    if (!db) { alert('Firebase is not configured yet.'); return; }
+    addDoc(collection(db, 'categories'), { name: nm, order: 99, createdAt: serverTimestamp() }).then(function () { $('newCategoryName').value = ''; loadCategoriesAdmin(); fillCategorySelect(); renderCategories(); }).catch(function (e) { alert(e.message); });
+  }
+  if (t.classList && t.classList.contains('admin-tab')) { switchAdminTab(t.getAttribute('data-tab')); }
+  if (t.id === 'authModal' ) { closeAuthModal(); }
+});
+$('googleBtn').addEventListener('click', doGoogleLogin);
+$('githubBtn').addEventListener('click', doGithubLogin);
+$('emailForm').addEventListener('submit', doEmailAuth);
+$('resetForm').addEventListener('submit', doResetPassword);
+$('guestDownloadBtn').addEventListener('click', function () { var u = pendingDownloadUrl; pendingDownloadUrl = null; closeAuthModal(); if (u) window.open(u, '_blank'); });
+$('postForm').addEventListener('submit', savePost);
+$('downloadReadyBtn').addEventListener('click', function () { pendingDownloadUrl = null; });
+
+// Page boot: guest browsing works without any login.
+renderCategories();
+renderAppPage();
+enrichCards();
+fillCategorySelect();
+handleResetLinkOnLoad();
+//]]></script>
+</body>
+</html>
