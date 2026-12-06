@@ -223,6 +223,12 @@ main { flex: 1 0 auto; }
 .ad-slot { margin: 0 auto; text-align: center; font-size: 0; line-height: 0; }
 .ad-slot:empty { display: none; }
 .ad-slot:has(iframe, ins) { margin: 18px auto; font-size: 16px; line-height: 1.55; }
+/* Blogger renders an EMPTY ad section ~85px tall even when its slot is
+   collapsed (the section wrapper itself takes space), which left a gap
+   above the hero and a light band below the footer. Hide the whole section
+   until a real ad is pasted in (then it contains an iframe/ins). */
+.ad-section { display: none; }
+.ad-section:has(iframe, ins) { display: block; }
 /* ---------- Auth modal ---------- */
 .modal { position: fixed; inset: 0; background: rgba(10,10,30,.65); display: none; align-items: flex-start; justify-content: center; z-index: 200; padding: 40px 14px; overflow-y: auto; }
 .modal.open { display: flex; }
