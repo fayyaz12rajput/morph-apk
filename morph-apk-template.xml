@@ -20,9 +20,10 @@
     FIREBASE_APP_ID_TO_REPLACE
     BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE
     ADMIN_EMAIL_TO_CONFIGURE
-    DEVELOPER_PHOTO_URL_TO_REPLACE
-    DEVELOPER_GMAIL_TO_REPLACE
-    DEVELOPER_CONTACT_TO_REPLACE
+    (Developer photo + Gmail are already filled in the template:
+     photo https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-developer.jpg
+     Gmail mfayyazrajput1@gmail.com. The Contact line was removed — add it back
+     when the developer gives a phone/WhatsApp number.)
   GitHub OAuth Client ID / Secret are entered in the Firebase
   console (Authentication > Sign-in method > GitHub) — NOT in
   this file. See BUILD_NOTE.md.
@@ -56,14 +57,15 @@
    dark navy (#141432) + green/teal gradient (#00e676 -> #00bfa5)
    ============================================================ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f4f6fb; color: #1c1c28; line-height: 1.55; font-size: 16px; }
+html { -webkit-text-size-adjust: 100%; background: #141432; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f4f6fb; color: #1c1c28; line-height: 1.55; font-size: 16px; display: flex; flex-direction: column; min-height: 100vh; }
 a { color: #2f80ed; text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { max-width: 100%; }
 button { font-family: inherit; cursor: pointer; }
 input, textarea, select { font-family: inherit; font-size: 15px; }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+main { flex: 1 0 auto; }
 
 /* ---------- Header ---------- */
 .site-header { background: #141432; color: #fff; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
@@ -108,7 +110,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 .cat-bar a.active { background: #00e676; color: #06281a; }
 
 /* ---------- Hero / featured slider ---------- */
-.hero { background: linear-gradient(135deg,#141432,#1e2a5a 60%,#0a5c46); color: #fff; padding: 24px 0 20px; }
+.hero { background: linear-gradient(135deg,#141432,#1e2a5a 60%,#0a5c46); color: #fff; padding: 24px 0 20px; margin: 0 -16px; }
 .hero h2 { font-size: 22px; margin: 0 0 4px; }
 .hero .hero-sub { color: #c9cdea; font-size: 14px; margin-bottom: 14px; }
 .slider-wrap { position: relative; }
@@ -205,22 +207,22 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 .static-page h1 { font-size: 26px; margin-bottom: 14px; }
 /* ---------- Footer ---------- */
 .site-footer { background: #141432; color: #c9cdea; margin-top: 34px; padding: 30px 0 20px; }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 26px; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 .site-footer h4 { color: #fff; font-size: 16px; margin-bottom: 10px; }
 .site-footer a { color: #c9cdea; display: block; padding: 3px 0; font-size: 14px; }
 .site-footer a:hover { color: #00e676; }
 .footer-bottom { text-align: center; font-size: 13px; color: #8a8fb5; margin-top: 24px; padding: 0 16px; }
-/* Developer block (footer gadget HTML4): spans the full footer width, last in the footer. */
-#HTML4 { grid-column: 1 / -1; }
-.developer-block { display: flex; gap: 16px; align-items: flex-start; border-top: 1px solid rgba(255,255,255,.12); padding-top: 18px; margin-top: 6px; }
+/* Developer block (footer gadget HTML4): one cell of the 2x2 footer grid, same as the other three blocks. */
+.developer-block { display: flex; gap: 16px; align-items: flex-start; }
 .developer-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #23234d; flex-shrink: 0; }
 .developer-info p { margin: 4px 0; font-size: 14px; }
 .developer-name { color: #fff; font-weight: 700; font-size: 16px; }
 .developer-block a { display: inline; }
 /* ---------- AdSense placeholders ---------- */
 /* Ad slots are EMPTY until the owner pastes AdSense code (after approval). Empty slots stay hidden so the layout stays clean. */
-.ad-slot { margin: 18px auto; text-align: center; }
+.ad-slot { margin: 0 auto; text-align: center; font-size: 0; line-height: 0; }
 .ad-slot:empty { display: none; }
+.ad-slot:has(iframe, ins) { margin: 18px auto; font-size: 16px; line-height: 1.55; }
 /* ---------- Auth modal ---------- */
 .modal { position: fixed; inset: 0; background: rgba(10,10,30,.65); display: none; align-items: flex-start; justify-content: center; z-index: 200; padding: 40px 14px; overflow-y: auto; }
 .modal.open { display: flex; }
@@ -286,7 +288,8 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
   .app-icon { width: 52px; height: 52px; }
   .slide { flex-basis: 270px; }
   .slider-btn { display: none; }
-  .footer-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .developer-block { flex-direction: column; }
   .app-page { padding: 16px; }
   .app-page-icon { width: 76px; height: 76px; flex-basis: 76px; }
   .app-page-info h1 { font-size: 21px; }
@@ -328,7 +331,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
           <b:widget-setting name='displayHeight'>42</b:widget-setting>
           <b:widget-setting name='displayWidth'>42</b:widget-setting>
           <b:widget-setting name='useImage'>true</b:widget-setting>
-          <b:widget-setting name='imagePlacement'>BEFORE</b:widget-setting>
+          <b:widget-setting name='imagePlacement'>BEFORE_DESCRIPTION</b:widget-setting>
           <b:widget-setting name='shrinkToFit'>false</b:widget-setting>
         </b:widget-settings>
         <b:includable id='main'>
@@ -359,7 +362,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         </b:widget-settings>
         <b:includable id='main'>
           <nav class='site-nav' id='siteNav'>
-            <b:if cond='data:links empty'>
+            <b:if cond='not data:links'>
               <a href='/'>Home</a>
               <a href='/search/label/Apps'>Apps</a>
               <a href='/search/label/Games'>Games</a>
@@ -410,7 +413,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Apps</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Apps'>Apps</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -426,7 +429,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Games</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Games'>Games</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -442,7 +445,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Sports</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Sports'>Sports</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -458,7 +461,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Tools</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Tools'>Tools</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -474,7 +477,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Music</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Music'>Music</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -490,7 +493,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Video</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Video'>Video</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -506,7 +509,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Education</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Education'>Education</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -522,7 +525,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Communication</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Communication'>Communication</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -538,7 +541,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Photography</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Photography'>Photography</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -554,7 +557,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='link-0'>/search/label/Finance</b:widget-setting>
       </b:widget-settings>
       <b:includable id='main'>
-        <b:if cond='data:links empty'>
+        <b:if cond='not data:links'>
           <a href='/search/label/Finance'>Finance</a>
         <b:else/>
           <b:loop values='data:links' var='link'>
@@ -971,7 +974,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
       <b:includable id='main'>
         <div>
           <h4>Quick Links</h4>
-          <b:if cond='data:links empty'>
+          <b:if cond='not data:links'>
             <a href='/'>Home</a>
             <a href='/search/label/Apps'>Apps</a>
             <a href='/search/label/Games'>Games</a>
@@ -1003,7 +1006,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <div>
           <h4>Legal</h4>
           <!-- These pages must be created in Blogger: Dashboard > Pages > New page (About, Contact, Privacy Policy, Terms, DMCA). Their URLs are /p/about.html etc. -->
-          <b:if cond='data:links empty'>
+          <b:if cond='not data:links'>
             <a href='/p/about.html'>About</a>
             <a href='/p/contact.html'>Contact</a>
             <a href='/p/privacy-policy.html'>Privacy Policy</a>
@@ -1020,16 +1023,14 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
     <b:widget id='HTML4' locked='false' title='Developer' type='HTML' version='2'>
       <b:widget-settings>
         <b:widget-setting name='content'><![CDATA[<div class='developer-block'>
-  <!-- DEVELOPER PHOTO: replace DEVELOPER_PHOTO_URL_TO_REPLACE with the developer's own photo URL. -->
-  <img alt='Mr Fayyaz' class='developer-photo' src='DEVELOPER_PHOTO_URL_TO_REPLACE'/>
+  <!-- Developer photo (hosted in the morph-apk repo). -->
+  <img alt='Mr Fayyaz' class='developer-photo' src='https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-developer.jpg'/>
   <div class='developer-info'>
     <h4>Developer</h4>
     <!-- DEVELOPER NAME: change the name below if needed. -->
     <p class='developer-name'>Mr Fayyaz</p>
-    <!-- DEVELOPER GMAIL: replace DEVELOPER_GMAIL_TO_REPLACE with the developer's Gmail address. -->
-    <p class='developer-gmail'>Email: <a href='mailto:DEVELOPER_GMAIL_TO_REPLACE'>DEVELOPER_GMAIL_TO_REPLACE</a></p>
-    <!-- DEVELOPER CONTACT: replace DEVELOPER_CONTACT_TO_REPLACE with phone, WhatsApp or website. -->
-    <p class='developer-contact'>Contact: DEVELOPER_CONTACT_TO_REPLACE</p>
+    <!-- Developer email. -->
+    <p class='developer-gmail'>Email: <a href='mailto:mfayyazrajput1@gmail.com'>mfayyazrajput1@gmail.com</a></p>
   </div>
 </div>]]></b:widget-setting>
       </b:widget-settings>
@@ -1038,16 +1039,14 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
           <data:content/>
         <b:else/>
           <div class='developer-block'>
-            <!-- DEVELOPER PHOTO: replace DEVELOPER_PHOTO_URL_TO_REPLACE with the developer's own photo URL. -->
-            <img alt='Mr Fayyaz' class='developer-photo' src='DEVELOPER_PHOTO_URL_TO_REPLACE'/>
+            <!-- Developer photo (hosted in the morph-apk repo). -->
+            <img alt='Mr Fayyaz' class='developer-photo' src='https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-developer.jpg'/>
             <div class='developer-info'>
               <h4>Developer</h4>
               <!-- DEVELOPER NAME: change the name below if needed. -->
               <p class='developer-name'>Mr Fayyaz</p>
-              <!-- DEVELOPER GMAIL: replace DEVELOPER_GMAIL_TO_REPLACE with the developer's Gmail address. -->
-              <p class='developer-gmail'>Email: <a href='mailto:DEVELOPER_GMAIL_TO_REPLACE'>DEVELOPER_GMAIL_TO_REPLACE</a></p>
-              <!-- DEVELOPER CONTACT: replace DEVELOPER_CONTACT_TO_REPLACE with phone, WhatsApp or website. -->
-              <p class='developer-contact'>Contact: DEVELOPER_CONTACT_TO_REPLACE</p>
+              <!-- Developer email. -->
+              <p class='developer-gmail'>Email: <a href='mailto:mfayyazrajput1@gmail.com'>mfayyazrajput1@gmail.com</a></p>
             </div>
           </div>
         </b:if>

@@ -312,3 +312,46 @@ The template was restructured so Blogger → Layout shows **separate sections an
 - **Untouched:** Home, Apps, Games links and the Login/Admin/Logout auth controls are exactly as before; all 8 sections, Blog1, carousel and Firebase config are unchanged; no spinner.
 
 **Verify at install:** open the live site on desktop — hover "Categories" (dropdown shows all 10 + "Video editor"), click it (toggles). On a phone — open the hamburger menu, tap "Categories" (dropdown expands in-line), tap a category (opens its label page), tap elsewhere (dropdown closes). Add a category in the admin panel and check it appears in the dropdown too.
+
+---
+
+## 15. v3 installed on the live blog (2026-12-06, 17:29 PKT) — Blog1 REGISTERED, New Flex post live, Safe Browsing review submitted
+
+**Install:** Theme → Restore rejected the original v3 file ("Could not restore theme") because of the `filter` lambda in the hero slider loop — fixed in repo commit 27485c7 (plain loop + per-post label check; the 5-slide limit is gone). The fixed file was then pasted into Theme → Edit HTML in 5 verbatim chunks (lines 1–420 / 421–840 / 841–1260 / 1261–1680 / 1681–2105) and saved ("Update successful"). All placeholders re-applied (GA G-647C5Q1DZJ, Firebase config, Blogger OAuth client ID, admin email, Developer Gmail).
+
+**Two further defects found during install, fixed in the LIVE theme only — now also applied to this local file (sha256 b1242b9c3c0171b6e7a758e120c5e6841f67d2e0fd7fbd618d3a459306f9a669, still 2,105 lines):**
+1. Header1 `imagePlacement` 'BEFORE' → 'BEFORE_DESCRIPTION' (Blogger rejected 'BEFORE' as not an acceptable value).
+2. LinkList `data:links empty` → `not data:links` in Menu (LinkList1), Quick Links (LinkList2) and Legal (LinkList3) — the invalid condition was silently preventing those widgets from rendering at all.
+
+**NOT fixed (matches the live theme):** the category gadgets (LinkList4–13) still use `data:links empty` and do not render server-side — the category bar works via the JS fallback list in `renderCategories()`, so this is not user-visible. If a future reinstall is done from this file, fix those too (same `not data:links` change) for server-side rendering.
+
+**Verified on the live site (all checks pass):** Layout shows all 8 sections with "Add a Gadget" and a "Blog Posts" gadget inside Main (Blog1 REGISTERED); homepage hero + rows (Trending, New Apps, Games, Sports Apps, Tools, Popular Apps) populated; /search/label/Apps shows app cards; all 5 footer pages open with visible body text; category bar shows all 10 categories + "Video editor", 3 at a time, auto-advancing; menu "Categories" dropdown works; footer Developer block at the very bottom; login works and Admin Panel opens ("Welcome, Mr Fayyaz").
+
+**New Flex post (live):** https://morphmedia1.blogspot.com/2026/12/new-flex.html — label Apps, v1.4, 17.8 MB, Android 7.0+, icon from the New Flex website, download link = GitHub v1.4 release APK, no star rating. Appears in the hero slider and the New Apps row. NOTE: three older "NEW FLEX – Your World of Entertainment" posts (Dec 4 ×2, Dec 6 ×1) already existed on the blog; the new post is the only one with proper app metadata and the GitHub download link.
+
+**Safe Browsing review:** submitted once in Search Console (Security issues → REQUEST REVIEW, "All issues were fixed") — "Request submitted successfully." Review takes a few days to a few weeks; Google emails the owner.
+
+**Open items:** (1) Admin panel "Connect Blogger" still needs the user's phone approval — Google sent a prompt to his Tecno SPARK 20 showing number 79 (tap Yes, then 79). Only enables managing posts through the site's admin panel. (2) Developer photo placeholder is still a broken image in the footer until the user sets his own photo; contact placeholder remains.
+
+---
+
+## 16. Footer 2x2 + sticky footer + hero full-bleed + category-gadget fix + developer photo (2026-12-06) — v3.1
+
+**User feedback (screenshots, 17:43–17:52 PKT):** (1) the footer must be 2 rows x 2 columns (About | Quick Links / Legal | Developer) with the Developer block INSIDE the grid, not a separate full-width section below; the footer must be the very last thing on the page with NO white below it. (2) The white gap between the category bar and the hero must go — the blue must run continuously across the whole screen. (3) The Blogger Layout page should show all gadgets on one page without scrolling — see the Layout note below. (4) The developer photo (Mr Fayyaz, portrait supplied by the user) must be put in the footer.
+
+**What the live-site inspection found (curl of the homepage, 17:51 PKT):**
+- The white gap above the hero is the empty leaderboard ad slot: Blogger renders a newline inside `<div class='ad-slot ...'>`, so the CSS `:empty` rule never matches and the slot's `margin: 18px auto` shows as a white band. The same whitespace affects every ad slot (below hero, in-article, above footer) — the above-footer one also added white BELOW the footer.
+- The 10 category gadgets (LinkList4–13) FAIL to render server-side: `<!--Failed to render gadget 'LinkList4'. The expression 'data:links empty' is not valid.-->` — the chips only appear via the JS fallback. Same invalid condition that Menu/Quick Links/Legal had (fixed at install).
+- The rendered footer still showed the photo placeholder (`DEVELOPER_PHOTO_URL_TO_REPLACE` → broken image) and `Contact: DEVELOPER_CONTACT_TO_REPLACE` as visible text; the Gmail had been replaced correctly.
+
+**Fixes in this file (local template now 2,104 lines, sha256 13e0a8aaa38f71a6eb49f52b7171360ad917e4bad069850e0d73dd2e6e88fac5):**
+- Footer grid: `2fr 1fr 1fr` → `1fr 1fr` (2 rows x 2 columns); `#HTML4 { grid-column: 1 / -1; }` removed so the Developer block takes the row-2 right cell; `.developer-block` border-top removed; on mobile (≤768px) the grid stays 2 columns and the developer photo stacks above its text.
+- Sticky footer: `html { background: #141432; }` (overscroll area below the footer is dark, never white); `body { display: flex; flex-direction: column; min-height: 100vh; }`; `main { flex: 1 0 auto; }` (pushes the footer to the viewport bottom on short pages; footer stays last on long pages).
+- Hero: `margin: 0 -16px` (full-bleed, breaks out of main's side padding so the blue runs edge to edge and connects to the category bar).
+- Ad slots: `.ad-slot { margin: 0 auto; font-size: 0; line-height: 0; }` (a whitespace-only slot collapses to zero height); `.ad-slot:has(iframe, ins) { margin: 18px auto; ... }` restores spacing only when a real ad loads, so AdSense still works after approval.
+- Category gadgets LinkList4–13: `data:links empty` → `not data:links` (same fix as Menu/Quick Links/Legal) — chips now render server-side; the JS dedupe still prevents doubles.
+- Developer block: photo URL filled (repo-hosted `morph-apk-developer.jpg`, 512x512 square crop of the user's portrait, 31 KB); Gmail filled; the Contact line REMOVED (it showed the `DEVELOPER_CONTACT_TO_REPLACE` placeholder to visitors — add it back when the developer gives a phone/WhatsApp number).
+
+**Layout page note (for the user):** the Blogger → Layout editor is Google's own admin page — the template's CSS does not apply there, so the gadget boxes' size, rows and scrolling cannot be changed from the template. The page scrolls because there are 25 gadgets and the phone screen is small. On a computer the Layout page shows much more at once. All gadgets are present and working; nothing in the template was restructured for this (that would risk the live site and the Blog1 registration).
+
+**Install:** re-paste this file on the live blog (Edit HTML) and re-apply the placeholders (same values as the v3 install). Upload `morph-apk-developer.jpg` to the repo first so its raw URL works. Verify live: footer 2x2 with the Developer cell + photo, no contact placeholder, no white below the footer, hero blue connected to the category bar, category chips present, Blog1 still registered, login + admin panel still work.
