@@ -20,9 +20,15 @@
     FIREBASE_APP_ID_TO_REPLACE
     BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE
     ADMIN_EMAIL_TO_CONFIGURE
+    DEVELOPER_PHOTO_URL_TO_REPLACE
+    DEVELOPER_GMAIL_TO_REPLACE
+    DEVELOPER_CONTACT_TO_REPLACE
   GitHub OAuth Client ID / Secret are entered in the Firebase
   console (Authentication > Sign-in method > GitHub) — NOT in
   this file. See BUILD_NOTE.md.
+  The header logo image is set in the Header1 gadget (Blogger →
+  Layout) — change it there. The wide logo URL is
+  https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-logo.png
   ============================================================
 -->
 <html b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:version='2' class='v2' expr:dir='data:blog.languageDirection' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
@@ -74,12 +80,30 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 .site-nav a, .site-nav button.nav-btn { color: #fff; padding: 8px 11px; border-radius: 8px; font-weight: 600; font-size: 15px; background: none; border: 0; }
 .site-nav a:hover, .site-nav button.nav-btn:hover { background: rgba(255,255,255,.12); text-decoration: none; }
 .site-nav a.admin-link { background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; }
+/* ---------- Categories dropdown in the menu ---------- */
+/* The "Categories" nav item opens a dropdown listing every category (the
+   same union the category bar shows: 10 defaults + admin-added Firestore
+   categories). The list is rendered by JS (fillCatDropdown) from that same
+   data, so it can never go stale. Desktop: hover opens it (only on
+   hover-capable devices), click toggles it. Mobile: tap toggles it; tapping
+   anywhere else (or Escape) closes it. */
+.nav-drop-wrap { position: relative; display: inline-flex; }
+.nav-drop-trigger::after { content: ' \25BE'; font-size: 11px; }
+.nav-dropdown { display: none; position: absolute; top: calc(100% + 4px); left: 0; min-width: 210px; background: #1e1e42; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 6px; z-index: 200; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+.nav-dropdown.open { display: block; }
+.nav-dropdown a { display: block; color: #fff; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.nav-dropdown a:hover { background: rgba(0,230,118,.16); color: #00e676; text-decoration: none; }
+@media (hover: hover) { .nav-drop-wrap:hover .nav-dropdown { display: block; } }
 .user-chip { background: rgba(255,255,255,.15); padding: 6px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- Category bar ---------- */
-.cat-bar { background: #1e1e42; overflow-x: auto; white-space: nowrap; padding: 9px 16px; scrollbar-width: none; }
+/* ---------- Category bar — auto-play carousel ---------- */
+/* 3 chips visible at a time, advancing one chip at a time in an infinite loop
+   (see initCatCarousel in the script). Chips are flex items, each 1/3 of the
+   bar width; the bar scrolls horizontally (native touch swipe + smooth
+   programmatic scroll, snap to chip). */
+.cat-bar { background: #1e1e42; overflow-x: auto; white-space: nowrap; padding: 9px 16px; scrollbar-width: none; display: flex; gap: 6px; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
 .cat-bar::-webkit-scrollbar { display: none; }
-.cat-bar a { display: inline-block; color: #dfe3ff; padding: 6px 14px; margin-right: 6px; border-radius: 20px; background: rgba(255,255,255,.08); font-size: 14px; font-weight: 600; }
+.cat-bar a { flex: 0 0 calc((100% - 12px) / 3); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; scroll-snap-align: start; display: inline-block; color: #dfe3ff; padding: 6px 14px; border-radius: 20px; background: rgba(255,255,255,.08); font-size: 14px; font-weight: 600; }
 .cat-bar a:hover { background: #00bfa5; color: #fff; text-decoration: none; }
 .cat-bar a.active { background: #00e676; color: #06281a; }
 
@@ -186,6 +210,13 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 .site-footer a { color: #c9cdea; display: block; padding: 3px 0; font-size: 14px; }
 .site-footer a:hover { color: #00e676; }
 .footer-bottom { text-align: center; font-size: 13px; color: #8a8fb5; margin-top: 24px; padding: 0 16px; }
+/* Developer block (footer gadget HTML4): spans the full footer width, last in the footer. */
+#HTML4 { grid-column: 1 / -1; }
+.developer-block { display: flex; gap: 16px; align-items: flex-start; border-top: 1px solid rgba(255,255,255,.12); padding-top: 18px; margin-top: 6px; }
+.developer-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #23234d; flex-shrink: 0; }
+.developer-info p { margin: 4px 0; font-size: 14px; }
+.developer-name { color: #fff; font-weight: 700; font-size: 16px; }
+.developer-block a { display: inline; }
 /* ---------- AdSense placeholders ---------- */
 /* Ad slots are EMPTY until the owner pastes AdSense code (after approval). Empty slots stay hidden so the layout stays clean. */
 .ad-slot { margin: 18px auto; text-align: center; }
@@ -245,6 +276,10 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
   .site-nav { display: none; width: 100%; flex-direction: column; align-items: stretch; background: #1e1e42; border-radius: 10px; padding: 8px; }
   .site-nav.open { display: flex; }
   .site-nav a, .site-nav button.nav-btn { text-align: left; }
+  /* Categories dropdown on mobile: flows inside the hamburger menu
+     (static, full width) instead of overlaying it; tap toggles it. */
+  .nav-drop-wrap { display: flex; flex-direction: column; width: 100%; }
+  .nav-dropdown { position: static; box-shadow: none; border: 0; background: rgba(255,255,255,.06); margin: 2px 0 6px; }
   .site-search { order: 3; flex-basis: 100%; }
   .app-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .app-card { padding: 10px; }
@@ -264,52 +299,285 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
   .site-logo { font-size: 19px; }
   .gallery img { height: 170px; }
 }
+/* ---------- Blogger Layout sections ---------- */
+/* Blogger renders each b:section and b:widget as a wrapper div.
+   display:contents takes those wrappers out of the page layout, so the
+   header, menu and category bar keep their exact current flex layout.
+   The wrappers still appear as sections/gadgets in Blogger → Layout,
+   where they can be edited, rearranged, added to and removed. */
+#header, #header > div, #nav, #nav > div, #catBar > div { display: contents; }
+#main, #Blog1 { display: contents; }
 </style>
 
 <!-- ================= Header ================= -->
+<!-- The header is built from Blogger Layout sections so every part can be
+     changed from Blogger → Layout: Header1 (logo image + site title),
+     LinkList1 (menu links), and one LinkList gadget per category in the
+     Categories section (each category chip is its own gadget). The search
+     box and the login/logout/admin controls stay in the template — they are
+     interactive, not links. The login link is an auth control, not a menu
+     link, so it is kept in the menu widget's markup (id="loginLink") rather
+     than in the LinkList settings. -->
 <header class='site-header'>
   <div class='header-inner'>
     <button aria-label='Menu' class='hamburger' id='navToggle' type='button'>&#9776;</button>
-    <!-- LOGO: replace LOGO_URL_TO_REPLACE with the hosted URL of morph-apk-logo.webp (see BUILD_NOTE.md). -->
-    <a class='site-logo' expr:href='data:blog.homepageUrl'><img alt='Morph APK' src='LOGO_URL_TO_REPLACE'/><span>Morph APK</span></a>
+    <b:section class='header-section' id='header' name='Header' showaddelement='yes'>
+      <b:widget id='Header1' locked='false' title='Morph APK' type='Header' version='2'>
+        <b:widget-settings>
+          <b:widget-setting name='displayUrl'>https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-icon.png</b:widget-setting>
+          <b:widget-setting name='displayHeight'>42</b:widget-setting>
+          <b:widget-setting name='displayWidth'>42</b:widget-setting>
+          <b:widget-setting name='useImage'>true</b:widget-setting>
+          <b:widget-setting name='imagePlacement'>BEFORE</b:widget-setting>
+          <b:widget-setting name='shrinkToFit'>false</b:widget-setting>
+        </b:widget-settings>
+        <b:includable id='main'>
+          <b:if cond='data:useImage and data:sourceUrl'>
+            <a class='site-logo' expr:href='data:blog.homepageUrl'><img expr:alt='data:blog.title' expr:src='data:sourceUrl'/><span><data:blog.title/></span></a>
+          <b:else/>
+            <a class='site-logo' expr:href='data:blog.homepageUrl'><img alt='Morph APK' src='https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-icon.png'/><span>Morph APK</span></a>
+          </b:if>
+        </b:includable>
+      </b:widget>
+    </b:section>
     <form action='/search' class='site-search' method='get' role='search'>
       <input aria-label='Search apps' name='q' placeholder='Search apps and games...' type='search'/>
       <button type='submit'>Search</button>
     </form>
-    <nav class='site-nav' id='siteNav'>
-      <a href='/'>Home</a>
-      <a href='/search/label/Apps'>Apps</a>
-      <a href='/search/label/Games'>Games</a>
-      <a href='#catBar'>Categories</a>
-      <a href='#' id='loginLink'>Login</a>
-      <a class='admin-link' href='#' id='adminLink' style='display:none;'>Admin Panel</a>
-      <span class='user-chip' id='userChip' style='display:none;'></span>
-      <button class='nav-btn' id='logoutBtn' style='display:none;' type='button'>Logout</button>
-    </nav>
+    <b:section class='nav-section' id='nav' name='Menu' showaddelement='yes'>
+      <b:widget id='LinkList1' locked='false' title='Menu' type='LinkList' version='2'>
+        <b:widget-settings>
+          <b:widget-setting name='sorting'>NONE</b:widget-setting>
+          <b:widget-setting name='text-0'>Home</b:widget-setting>
+          <b:widget-setting name='link-0'>/</b:widget-setting>
+          <b:widget-setting name='text-1'>Apps</b:widget-setting>
+          <b:widget-setting name='link-1'>/search/label/Apps</b:widget-setting>
+          <b:widget-setting name='text-2'>Games</b:widget-setting>
+          <b:widget-setting name='link-2'>/search/label/Games</b:widget-setting>
+          <b:widget-setting name='text-3'>Categories</b:widget-setting>
+          <b:widget-setting name='link-3'>#catBar</b:widget-setting>
+        </b:widget-settings>
+        <b:includable id='main'>
+          <nav class='site-nav' id='siteNav'>
+            <b:if cond='data:links empty'>
+              <a href='/'>Home</a>
+              <a href='/search/label/Apps'>Apps</a>
+              <a href='/search/label/Games'>Games</a>
+              <!-- Categories dropdown: the trigger keeps the gadget's link
+                   (#catBar, so it still scrolls to the bar if JS fails);
+                   JS (fillCatDropdown) fills #catDropdown with every
+                   category from the same data as the category bar. -->
+              <span class='nav-drop-wrap'>
+                <a class='nav-drop-trigger' href='#catBar' id='catDropTrigger'>Categories</a>
+                <div class='nav-dropdown' id='catDropdown'></div>
+              </span>
+            <b:else/>
+              <b:loop values='data:links' var='link'>
+                <b:if cond='data:link.target == "#catBar"'>
+                  <span class='nav-drop-wrap'>
+                    <a class='nav-drop-trigger' expr:href='data:link.target' id='catDropTrigger'><data:link.name/></a>
+                    <div class='nav-dropdown' id='catDropdown'></div>
+                  </span>
+                <b:else/>
+                  <a expr:href='data:link.target'><data:link.name/></a>
+                </b:if>
+              </b:loop>
+            </b:if>
+            <a href='#' id='loginLink'>Login</a>
+            <a class='admin-link' href='#' id='adminLink' style='display:none;'>Admin Panel</a>
+            <span class='user-chip' id='userChip' style='display:none;'></span>
+            <button class='nav-btn' id='logoutBtn' style='display:none;' type='button'>Logout</button>
+          </nav>
+        </b:includable>
+      </b:widget>
+    </b:section>
   </div>
-  <!-- Category bar: static fallback links. When Firebase is configured, JS replaces these with the admin-managed category list (Firestore "categories"). -->
-  <div class='cat-bar' id='catBar'>
-    <a href='/search/label/Apps'>Apps</a>
-    <a href='/search/label/Games'>Games</a>
-    <a href='/search/label/Sports'>Sports</a>
-    <a href='/search/label/Tools'>Tools</a>
-    <a href='/search/label/Music'>Music</a>
-    <a href='/search/label/Video'>Video</a>
-    <a href='/search/label/Education'>Education</a>
-    <a href='/search/label/Communication'>Communication</a>
-    <a href='/search/label/Photography'>Photography</a>
-    <a href='/search/label/Finance'>Finance</a>
-  </div>
+  <!-- Categories: ONE LinkList gadget per category. Each chip is its own
+       gadget in Blogger → Layout, so it can be renamed (edit the link text),
+       reordered (drag) or removed (delete the gadget). When the admin creates
+       a NEW category in the admin panel (Firestore "categories"), the JS
+       (renderCategories) appends a chip for it automatically — or add a
+       matching LinkList gadget here from Layout (Add a Gadget → LinkList).
+       JS never shows a category twice: it only adds categories that do not
+       already have a gadget chip. Note: deleting a gadget for a category that
+       is still in Firestore makes JS re-add its chip — to remove a category
+       from the bar, delete it in the admin panel too. -->
+  <b:section class='cat-bar' id='catBar' name='Categories' showaddelement='yes'>
+    <b:widget id='LinkList4' locked='false' title='Category — Apps' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Apps</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Apps</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Apps'>Apps</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList5' locked='false' title='Category — Games' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Games</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Games</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Games'>Games</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList6' locked='false' title='Category — Sports' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Sports</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Sports</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Sports'>Sports</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList7' locked='false' title='Category — Tools' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Tools</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Tools</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Tools'>Tools</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList8' locked='false' title='Category — Music' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Music</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Music</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Music'>Music</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList9' locked='false' title='Category — Video' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Video</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Video</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Video'>Video</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList10' locked='false' title='Category — Education' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Education</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Education</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Education'>Education</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList11' locked='false' title='Category — Communication' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Communication</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Communication</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Communication'>Communication</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList12' locked='false' title='Category — Photography' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Photography</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Photography</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Photography'>Photography</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList13' locked='false' title='Category — Finance' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Finance</b:widget-setting>
+        <b:widget-setting name='link-0'>/search/label/Finance</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:links empty'>
+          <a href='/search/label/Finance'>Finance</a>
+        <b:else/>
+          <b:loop values='data:links' var='link'>
+            <a expr:href='data:link.target'><data:link.name/></a>
+          </b:loop>
+        </b:if>
+      </b:includable>
+    </b:widget>
+  </b:section>
 </header>
 
-<!-- AdSense ad slot: leaderboard below header. Paste your AdSense ad code inside this div AFTER approval. Leave empty until then. -->
-<div class='ad-slot ad-leaderboard container'><!-- AdSense: header leaderboard --></div>
+<!-- AdSense ad slot: leaderboard below header. Paste your AdSense ad code into the "Ad — Leaderboard" gadget in Blogger → Layout AFTER approval. Leave empty until then. -->
+<b:section class='ad-section' id='ads-leaderboard' name='Ads — Leaderboard' showaddelement='yes'>
+  <b:widget id='HTML1' locked='false' title='Ad — Leaderboard' type='HTML' version='2'>
+    <b:includable id='main'><div class='ad-slot ad-leaderboard container'><data:content/></div></b:includable>
+  </b:widget>
+</b:section>
 
 <main class='container'>
 
   <!-- ================= Main content (Blogger posts) ================= -->
-  <b:section class='main' id='main' maxwidgets='1' showaddelement='no'>
-    <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2'>
+  <b:section class='main' id='main' name='Main' showaddelement='yes'>
+    <b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2' visible='true'>
       <b:widget-settings>
         <b:widget-setting name='showDateHeader'>false</b:widget-setting>
         <b:widget-setting name='showShareButtons'>false</b:widget-setting>
@@ -322,143 +590,87 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
         <b:widget-setting name='showReactions'>false</b:widget-setting>
       </b:widget-settings>
 
-      <!-- ================= Homepage / index / label / archive dispatch ================= -->
+      <!-- ================= Homepage / index / label / archive dispatch =================
+           REWRITTEN 2026-12-06 (see BUILD_NOTE.md §12): the old Blog widget never
+           registered in Blogger — Layout showed an empty "main" section and the
+           live <main> was empty, even after a clean reinstall. This version follows
+           the standard Blog-widget structure from Blogger's own default templates:
+           page dispatch uses data:view (isHomepage / isSearch / isLabel /
+           isSingleItem / isArchive / isPage); the Featured slider uses a guarded
+           lambda filter with the loop index as the limit; the full standard
+           includable set is present (even the empty ones Blogger's widget
+           generator expects). No unguarded lambda, no "!" on strings, no
+           "empty" operator. -->
       <b:includable id='main' var='top'>
-        <!-- HOMEPAGE: featured slider + themed rows. Rows are driven by Blogger labels:
-             Featured -> slider; Trending / Games / Sports / Tools / Popular -> rows.
-             "New Apps" = the newest posts. The admin controls all of this from the
-             admin panel by choosing each post's labels and publish date. -->
-        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
-          <section class='hero'>
-            <div class='container'>
-              <h2>Apps for Android. Free APK downloads.</h2>
-              <p class='hero-sub'>Safe and up-to-date apps and games, with old versions and screenshots.</p>
-              <div class='slider-wrap'>
-                <button class='slider-btn prev' id='sliderPrev' type='button'>&#8249;</button>
-                <div class='slider' id='heroSlider'>
-                  <b:loop values='data:posts' var='post' index='i'>
-                    <b:if cond='data:post.labels any (l => l.name == "Featured") and data:i &lt; 5'>
-                      <b:include data='post' name='slideCard'/>
-                    </b:if>
-                  </b:loop>
+        <div class='blog-posts hfeed'>
+          <!-- HOMEPAGE: featured slider here; themed rows are separate gadgets
+               (HTML10–HTML15) in the "Homepage Rows" section below, filled by JS
+               from the feed. Rows are driven by Blogger labels: Featured -> slider;
+               Trending / Games / Sports / Tools / Popular -> rows. "New Apps" =
+               the newest posts. The admin controls all of this from the admin
+               panel by choosing each post's labels and publish date. -->
+          <b:if cond='data:view.isHomepage'>
+            <section class='hero'>
+              <div class='container'>
+                <h2>Apps for Android. Free APK downloads.</h2>
+                <p class='hero-sub'>Safe and up-to-date apps and games, with old versions and screenshots.</p>
+                <div class='slider-wrap'>
+                  <button class='slider-btn prev' id='sliderPrev' type='button'>&#8249;</button>
+                  <div class='slider' id='heroSlider'>
+                    <b:loop values='data:posts filter (p => p.labels and p.labels any (l => l.name == "Featured"))' var='post' index='i'>
+                      <b:include data='post' name='slideCard' cond='data:i &lt; 5'/>
+                    </b:loop>
+                  </div>
+                  <button class='slider-btn next' id='sliderNext' type='button'>&#8250;</button>
                 </div>
-                <button class='slider-btn next' id='sliderNext' type='button'>&#8250;</button>
               </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- AdSense ad slot: below hero. Paste your AdSense ad code inside this div AFTER approval. -->
-          <div class='ad-slot ad-hero'><!-- AdSense: below hero --></div>
+            <!-- AdSense ad slot: below hero. Paste your AdSense ad code inside this div AFTER approval. -->
+            <div class='ad-slot ad-hero'><!-- AdSense: below hero --></div>
 
-          <section class='section' id='row-trending'>
-            <div class='section-head'><h2>Trending Apps</h2><a href='/search/label/Trending'>See all</a></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post' index='i'>
-                <b:if cond='data:post.labels any (l => l.name == "Trending") and data:i &lt; 12'>
+            <!-- Homepage rows are NOT here: each row is its own gadget
+                 (HTML10–HTML15) in the "Homepage Rows" section below, so rows can
+                 be renamed, reordered or removed from Blogger → Layout. The JS
+                 (enrichCards) fills each row's grid from the public JSON feed —
+                 the gadgets are the display, the feed is the data source. -->
+          <b:elseif cond='data:view.isSearch or data:view.isLabel'/>
+            <!-- LABEL / SEARCH RESULTS PAGE -->
+            <section class='section'>
+              <div class='section-head'>
+                <h2><b:if cond='data:view.isLabel'>Apps in &#8220;<data:blog.searchLabel/>&#8221;<b:else/>Search results for &#8220;<data:blog.searchQuery/>&#8221;</b:if></h2>
+              </div>
+              <div class='app-grid'>
+                <b:loop values='data:posts' var='post'>
                   <b:include data='post' name='postCard'/>
-                </b:if>
-              </b:loop>
-            </div>
-          </section>
-
-          <section class='section' id='row-new'>
-            <div class='section-head'><h2>New Apps</h2><a href='/search?max-results=24'>See all</a></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post' index='i'>
-                <b:if cond='data:i &lt; 12'>
+                </b:loop>
+              </div>
+              <b:if cond='not data:posts'>
+                <p class='empty-note'>No apps found here yet. Check back soon — new apps are added regularly.</p>
+              </b:if>
+            </section>
+          <b:elseif cond='data:view.isSingleItem'/>
+            <!-- SINGLE POST / APP PAGE -->
+            <b:loop values='data:posts' var='post'>
+              <b:include data='post' name='post'/>
+            </b:loop>
+          <b:elseif cond='data:view.isArchive'/>
+            <!-- ARCHIVE PAGE -->
+            <section class='section'>
+              <div class='section-head'><h2>Archive</h2></div>
+              <div class='app-grid'>
+                <b:loop values='data:posts' var='post'>
                   <b:include data='post' name='postCard'/>
-                </b:if>
-              </b:loop>
-            </div>
-          </section>
-
-          <section class='section' id='row-games'>
-            <div class='section-head'><h2>Games</h2><a href='/search/label/Games'>See all</a></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post' index='i'>
-                <b:if cond='data:post.labels any (l => l.name == "Games") and data:i &lt; 12'>
-                  <b:include data='post' name='postCard'/>
-                </b:if>
-              </b:loop>
-            </div>
-          </section>
-
-          <section class='section' id='row-sports'>
-            <div class='section-head'><h2>Sports Apps</h2><a href='/search/label/Sports'>See all</a></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post' index='i'>
-                <b:if cond='data:post.labels any (l => l.name == "Sports") and data:i &lt; 12'>
-                  <b:include data='post' name='postCard'/>
-                </b:if>
-              </b:loop>
-            </div>
-          </section>
-
-          <section class='section' id='row-tools'>
-            <div class='section-head'><h2>Tools</h2><a href='/search/label/Tools'>See all</a></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post' index='i'>
-                <b:if cond='data:post.labels any (l => l.name == "Tools") and data:i &lt; 12'>
-                  <b:include data='post' name='postCard'/>
-                </b:if>
-              </b:loop>
-            </div>
-          </section>
-
-          <section class='section' id='row-popular'>
-            <div class='section-head'><h2>Popular Apps</h2><a href='/search/label/Popular'>See all</a></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post' index='i'>
-                <b:if cond='data:post.labels any (l => l.name == "Popular") and data:i &lt; 12'>
-                  <b:include data='post' name='postCard'/>
-                </b:if>
-              </b:loop>
-            </div>
-          </section>
-        </b:if>
-
-        <!-- LABEL / SEARCH RESULTS PAGE -->
-        <b:if cond='data:blog.pageType == "index" and (data:blog.searchQuery or data:blog.searchLabel)'>
-          <section class='section'>
-            <div class='section-head'>
-              <h2><b:if cond='data:blog.searchLabel'>Apps in &#8220;<data:blog.searchLabel/>&#8221;<b:else/>Search results for &#8220;<data:blog.searchQuery/>&#8221;</b:if></h2>
-            </div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post'>
-                <b:include data='post' name='postCard'/>
-              </b:loop>
-            </div>
-            <b:if cond='data:posts empty'>
-              <p class='empty-note'>No apps found here yet. Check back soon — new apps are added regularly.</p>
-            </b:if>
-          </section>
-        </b:if>
-
-        <!-- SINGLE POST / APP PAGE -->
-        <b:if cond='data:blog.pageType == "item"'>
-          <b:loop values='data:posts' var='post'>
-            <b:include data='post' name='post'/>
-          </b:loop>
-        </b:if>
-
-        <!-- ARCHIVE PAGE -->
-        <b:if cond='data:blog.pageType == "archive"'>
-          <section class='section'>
-            <div class='section-head'><h2>Archive</h2></div>
-            <div class='app-grid'>
-              <b:loop values='data:posts' var='post'>
-                <b:include data='post' name='postCard'/>
-              </b:loop>
-            </div>
-          </section>
-        </b:if>
-
-        <!-- STATIC PAGES (About / Contact / Privacy Policy / Terms / DMCA) -->
-        <b:if cond='data:blog.pageType == "static_page"'>
-          <b:loop values='data:posts' var='post'>
-            <b:include data='post' name='staticPage'/>
-          </b:loop>
-        </b:if>
+                </b:loop>
+              </div>
+            </section>
+          <b:elseif cond='data:view.isPage'/>
+            <!-- STATIC PAGES (About / Contact / Privacy Policy / Terms / DMCA) -->
+            <b:loop values='data:posts' var='post'>
+              <b:include data='post' name='staticPage'/>
+            </b:loop>
+          </b:if>
+        </div>
       </b:includable>
 
       <!-- ================= App card (homepage rows, label pages) ================= -->
@@ -487,7 +699,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
             <img alt='Morph APK' src='LOGO_ICON_URL_TO_REPLACE'/>
           </b:if>
           <span>
-            <b:if cond='data:post.labels any (l => l.name == "Editors Choice")'><span class='badge editors'>Editor&#8217;s choice</span><b:else/><span class='badge'>Featured</span></b:if>
+            <b:if cond='data:post.labels and data:post.labels any (l => l.name == "Editors Choice")'><span class='badge editors'>Editor&#8217;s choice</span><b:else/><span class='badge'>Featured</span></b:if>
             <h3><data:post.title/></h3>
             <p><data:post.snippet/></p>
           </span>
@@ -505,7 +717,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
       <!-- ================= Single app post page (Uptodown-style layout) ================= -->
       <!-- If the post has app metadata (created by the admin panel), JS adds the
            class "has-app-data" and fills the app chrome below. Plain posts without
-           metadata (e.g. the old Titanic post) render as a normal blog post. -->
+           metadata render as a normal blog post. -->
       <b:includable id='post' var='post'>
         <article class='app-page' expr:id='"post-" + data:post.id'>
           <h1 class='plain-title'><data:post.title/></h1>
@@ -563,6 +775,149 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
           </section>
         </article>
       </b:includable>
+
+      <!-- ================= Standard Blog-widget includables =================
+           Blogger's own default Blog widget defines these (most of them empty).
+           This template's 'main' does not call them, but they are part of the
+           standard Blog-widget shape Blogger's widget generator expects — the
+           old widget omitted them entirely. Kept here (empty unless noted) so
+           Blog1 is structurally identical to a known-good Blog widget. -->
+      <b:includable id='aboutPostAuthor'/>
+      <b:includable id='addComments'/>
+      <b:includable id='blogThisShare'/>
+      <b:includable id='bylineByName' var='byline'/>
+      <b:includable id='bylineRegion' var='regionItems'/>
+      <b:includable id='commentAuthorAvatar'/>
+      <b:includable id='commentDeleteIcon' var='comment'/>
+      <b:includable id='commentForm' var='post'/>
+      <b:includable id='commentFormIframeSrc' var='post'/>
+      <b:includable id='commentItem' var='comment'/>
+      <b:includable id='commentList' var='comments'/>
+      <b:includable id='commentPicker' var='post'/>
+      <b:includable id='comments' var='post'/>
+      <b:includable id='commentsLink'/>
+      <b:includable id='commentsLinkIframe'/>
+      <b:includable id='commentsTitle'/>
+      <b:includable id='defaultAdUnit'/>
+      <b:includable id='emailPostIcon'/>
+      <b:includable id='facebookShare'/>
+      <b:includable id='feedLinks'/>
+      <b:includable id='feedLinksBody' var='links'/>
+      <b:includable id='footerBylines'/>
+      <b:includable id='googlePlusShare'/>
+      <b:includable id='headerByline'/>
+      <b:includable id='homePageLink'/>
+      <b:includable id='homepage' var='this'>Home</b:includable>
+      <b:includable id='iframeComments' var='post'/>
+      <b:includable id='inlineAd' var='post'/>
+      <b:includable id='linkShare'/>
+      <b:includable id='nextPageLink'/>
+      <b:includable id='otherSharingButton'/>
+      <b:includable id='platformShare'/>
+      <b:includable id='postAuthor'/>
+      <b:includable id='postBody' var='post'><data:post.body/></b:includable>
+      <b:includable id='postBodySnippet' var='post'/>
+      <b:includable id='postCommentsAndAd' var='post'><b:include data='post' name='post'/></b:includable>
+      <b:includable id='postCommentsLink'/>
+      <b:includable id='postFooter' var='post'/>
+      <b:includable id='postFooterAuthorProfile' var='post'/>
+      <b:includable id='postHeader' var='post'/>
+      <b:includable id='postJumpLink' var='post'/>
+      <b:includable id='postLabels'/>
+      <b:includable id='postLocation'/>
+      <b:includable id='postMeta' var='post'/>
+      <b:includable id='postMetadataJSONImage'/>
+      <b:includable id='postMetadataJSONPublisher'/>
+      <b:includable id='postPagination'/>
+      <b:includable id='postReactions'/>
+      <b:includable id='postShareButtons'/>
+      <b:includable id='postTimestamp'/>
+      <b:includable id='postTitle' var='post'/>
+      <b:includable id='previousPageLink'/>
+      <b:includable id='sharingButton'/>
+      <b:includable id='sharingButtonContent'/>
+      <b:includable id='sharingButtons'/>
+      <b:includable id='sharingButtonsMenu'/>
+      <b:includable id='sharingPlatformIcon'/>
+      <b:includable id='threadedCommentForm' var='post'/>
+      <b:includable id='threadedCommentJs' var='post'/>
+      <b:includable id='threadedComments' var='post'/>
+    </b:widget>
+  </b:section>
+
+  <!-- ================= Homepage rows (each row = its own gadget) ================= -->
+  <!-- Each homepage row is its own HTML gadget in this section, so it can be
+       renamed (edit the gadget title — it becomes the row heading), reordered
+       (drag) or removed (delete the gadget) from Blogger → Layout. The row
+       grids are filled by JS (enrichCards) from the public JSON feed; a row
+       with no matching posts is hidden. To add a NEW row, add an HTML gadget
+       here — see BUILD_NOTE.md §11. Rows show only on the homepage. -->
+  <b:section id='rows' name='Homepage Rows' showaddelement='yes'>
+    <b:widget id='HTML10' locked='false' title='Trending Apps' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-trending'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search/label/Trending'>See all</a></div>
+            <div class='app-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='HTML11' locked='false' title='New Apps' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-new'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search?max-results=24'>See all</a></div>
+            <div class='app-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='HTML12' locked='false' title='Games' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-games'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search/label/Games'>See all</a></div>
+            <div class='app-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='HTML13' locked='false' title='Sports Apps' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-sports'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search/label/Sports'>See all</a></div>
+            <div class='app-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='HTML14' locked='false' title='Tools' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-tools'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search/label/Tools'>See all</a></div>
+            <div class='app-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='HTML15' locked='false' title='Popular Apps' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-popular'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search/label/Popular'>See all</a></div>
+            <div class='app-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
     </b:widget>
   </b:section>
 </main>
@@ -577,35 +932,137 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
 </style>
 
 <!-- ================= Footer ================= -->
+<!-- The footer is a Blogger Layout section: HTML3 (About text), LinkList2
+     (Quick Links), LinkList3 (Legal links) and HTML4 (Developer, the last
+     thing in the footer). Every block is its own gadget — edit, reorder or
+     remove it from Blogger → Layout. The copyright line stays in the template. -->
 <footer class='site-footer'>
-  <div class='footer-grid'>
-    <div>
-      <h4>About Morph APK</h4>
-      <p style='font-size:14px;'>Morph APK is an Android app download directory. Discover free apps and games, read details, see screenshots and download the version you need — including older versions.</p>
-    </div>
-    <div>
-      <h4>Quick Links</h4>
-      <a href='/'>Home</a>
-      <a href='/search/label/Apps'>Apps</a>
-      <a href='/search/label/Games'>Games</a>
-      <a href='#catBar'>Categories</a>
-      <a href='#' id='footerLoginLink'>Login</a>
-    </div>
-    <div>
-      <h4>Legal</h4>
-      <!-- These pages must be created in Blogger: Dashboard > Pages > New page (About, Contact, Privacy Policy, Terms, DMCA). Their URLs are /p/about.html etc. -->
-      <a href='/p/about.html'>About</a>
-      <a href='/p/contact.html'>Contact</a>
-      <a href='/p/privacy-policy.html'>Privacy Policy</a>
-      <a href='/p/terms.html'>Terms of Service</a>
-      <a href='/p/dmca.html'>DMCA / Disclaimer</a>
-    </div>
+  <b:section class='footer-grid' id='footer' name='Footer' showaddelement='yes'>
+    <b:widget id='HTML3' locked='false' title='Footer — About' type='HTML' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='content'><![CDATA[<div>
+  <h4>About Morph APK</h4>
+  <p style='font-size:14px;'>Morph APK is an Android app download directory. Discover free apps and games, read details, see screenshots and download the version you need — including older versions.</p>
+</div>]]></b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:content'>
+          <data:content/>
+        <b:else/>
+          <div>
+            <h4>About Morph APK</h4>
+            <p style='font-size:14px;'>Morph APK is an Android app download directory. Discover free apps and games, read details, see screenshots and download the version you need — including older versions.</p>
+          </div>
+        </b:if>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList2' locked='false' title='Footer — Quick Links' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>Home</b:widget-setting>
+        <b:widget-setting name='link-0'>/</b:widget-setting>
+        <b:widget-setting name='text-1'>Apps</b:widget-setting>
+        <b:widget-setting name='link-1'>/search/label/Apps</b:widget-setting>
+        <b:widget-setting name='text-2'>Games</b:widget-setting>
+        <b:widget-setting name='link-2'>/search/label/Games</b:widget-setting>
+        <b:widget-setting name='text-3'>Categories</b:widget-setting>
+        <b:widget-setting name='link-3'>#catBar</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <div>
+          <h4>Quick Links</h4>
+          <b:if cond='data:links empty'>
+            <a href='/'>Home</a>
+            <a href='/search/label/Apps'>Apps</a>
+            <a href='/search/label/Games'>Games</a>
+            <a href='#catBar'>Categories</a>
+          <b:else/>
+            <b:loop values='data:links' var='link'>
+              <a expr:href='data:link.target'><data:link.name/></a>
+            </b:loop>
+          </b:if>
+          <a href='#' id='footerLoginLink'>Login</a>
+        </div>
+      </b:includable>
+    </b:widget>
+    <b:widget id='LinkList3' locked='false' title='Footer — Legal' type='LinkList' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='sorting'>NONE</b:widget-setting>
+        <b:widget-setting name='text-0'>About</b:widget-setting>
+        <b:widget-setting name='link-0'>/p/about.html</b:widget-setting>
+        <b:widget-setting name='text-1'>Contact</b:widget-setting>
+        <b:widget-setting name='link-1'>/p/contact.html</b:widget-setting>
+        <b:widget-setting name='text-2'>Privacy Policy</b:widget-setting>
+        <b:widget-setting name='link-2'>/p/privacy-policy.html</b:widget-setting>
+        <b:widget-setting name='text-3'>Terms of Service</b:widget-setting>
+        <b:widget-setting name='link-3'>/p/terms.html</b:widget-setting>
+        <b:widget-setting name='text-4'>DMCA / Disclaimer</b:widget-setting>
+        <b:widget-setting name='link-4'>/p/dmca.html</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <div>
+          <h4>Legal</h4>
+          <!-- These pages must be created in Blogger: Dashboard > Pages > New page (About, Contact, Privacy Policy, Terms, DMCA). Their URLs are /p/about.html etc. -->
+          <b:if cond='data:links empty'>
+            <a href='/p/about.html'>About</a>
+            <a href='/p/contact.html'>Contact</a>
+            <a href='/p/privacy-policy.html'>Privacy Policy</a>
+            <a href='/p/terms.html'>Terms of Service</a>
+            <a href='/p/dmca.html'>DMCA / Disclaimer</a>
+          <b:else/>
+            <b:loop values='data:links' var='link'>
+              <a expr:href='data:link.target'><data:link.name/></a>
+            </b:loop>
+          </b:if>
+        </div>
+      </b:includable>
+    </b:widget>
+    <b:widget id='HTML4' locked='false' title='Developer' type='HTML' version='2'>
+      <b:widget-settings>
+        <b:widget-setting name='content'><![CDATA[<div class='developer-block'>
+  <!-- DEVELOPER PHOTO: replace DEVELOPER_PHOTO_URL_TO_REPLACE with the developer's own photo URL. -->
+  <img alt='Mr Fayyaz' class='developer-photo' src='DEVELOPER_PHOTO_URL_TO_REPLACE'/>
+  <div class='developer-info'>
+    <h4>Developer</h4>
+    <!-- DEVELOPER NAME: change the name below if needed. -->
+    <p class='developer-name'>Mr Fayyaz</p>
+    <!-- DEVELOPER GMAIL: replace DEVELOPER_GMAIL_TO_REPLACE with the developer's Gmail address. -->
+    <p class='developer-gmail'>Email: <a href='mailto:DEVELOPER_GMAIL_TO_REPLACE'>DEVELOPER_GMAIL_TO_REPLACE</a></p>
+    <!-- DEVELOPER CONTACT: replace DEVELOPER_CONTACT_TO_REPLACE with phone, WhatsApp or website. -->
+    <p class='developer-contact'>Contact: DEVELOPER_CONTACT_TO_REPLACE</p>
   </div>
+</div>]]></b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+        <b:if cond='data:content'>
+          <data:content/>
+        <b:else/>
+          <div class='developer-block'>
+            <!-- DEVELOPER PHOTO: replace DEVELOPER_PHOTO_URL_TO_REPLACE with the developer's own photo URL. -->
+            <img alt='Mr Fayyaz' class='developer-photo' src='DEVELOPER_PHOTO_URL_TO_REPLACE'/>
+            <div class='developer-info'>
+              <h4>Developer</h4>
+              <!-- DEVELOPER NAME: change the name below if needed. -->
+              <p class='developer-name'>Mr Fayyaz</p>
+              <!-- DEVELOPER GMAIL: replace DEVELOPER_GMAIL_TO_REPLACE with the developer's Gmail address. -->
+              <p class='developer-gmail'>Email: <a href='mailto:DEVELOPER_GMAIL_TO_REPLACE'>DEVELOPER_GMAIL_TO_REPLACE</a></p>
+              <!-- DEVELOPER CONTACT: replace DEVELOPER_CONTACT_TO_REPLACE with phone, WhatsApp or website. -->
+              <p class='developer-contact'>Contact: DEVELOPER_CONTACT_TO_REPLACE</p>
+            </div>
+          </div>
+        </b:if>
+      </b:includable>
+    </b:widget>
+  </b:section>
   <p class='footer-bottom'>&#169; 2026 Morph APK. All app names, trademarks and screenshots belong to their respective developers. Download links are provided by the site admin.</p>
 </footer>
 
-<!-- AdSense ad slot: above footer. Paste your AdSense ad code inside this div AFTER approval. -->
-<div class='ad-slot ad-footer container'><!-- AdSense: above footer --></div>
+<!-- AdSense ad slot: above footer. Paste your AdSense ad code into the "Ad — Above Footer" gadget in Blogger → Layout AFTER approval. Leave empty until then. -->
+<b:section class='ad-section' id='ads-footer' name='Ads — Above Footer' showaddelement='yes'>
+  <b:widget id='HTML2' locked='false' title='Ad — Above Footer' type='HTML' version='2'>
+    <b:includable id='main'><div class='ad-slot ad-footer container'><data:content/></div></b:includable>
+  </b:widget>
+</b:section>
 
 <!-- ================= Login / Signup modal ================= -->
 <!-- Guest browsing needs NO login. Login is only OFFERED (never required) when a visitor clicks Download — guests can download without an account. -->
@@ -767,8 +1224,9 @@ const MORPH_CONFIG = {
   // Morph APK blog ID (from the Blogger dashboard). Change only if the blog changes.
   blogId: '5681982990655644127',
   blogUrl: 'https://morphmedia1.blogspot.com',
-  // Hosted logo/icon URLs (same values as the LOGO_URL_TO_REPLACE and
-  // LOGO_ICON_URL_TO_REPLACE placeholders used in the page header).
+  // Hosted logo/icon URLs. The page header logo is set in the Header1
+  // gadget (Blogger → Layout), NOT from logoUrl — these two URLs are only
+  // fallbacks for app cards, the slider and the app page icon.
   logoUrl: 'LOGO_URL_TO_REPLACE',
   iconUrl: 'LOGO_ICON_URL_TO_REPLACE',
   // Admin display name shown in the admin panel greeting.
@@ -1160,17 +1618,20 @@ function enrichCards() {
         return '<a class="slide" href="' + escAttr(it.url) + '"><img src="' + escAttr(icon) + '" alt="' + escAttr(it.title) + '"/><span><span class="badge">Featured</span><h3>' + escHtml(it.title) + '</h3><p>' + escHtml(it.meta && it.meta.short ? it.meta.short : '') + '</p></span></a>';
       }).join('');
     }
-    // Row fallback: fill any label row whose grid came back empty.
-    [['row-trending', 'Trending'], ['row-games', 'Games'], ['row-sports', 'Sports'], ['row-tools', 'Tools'], ['row-popular', 'Popular']].forEach(function (pair) {
+    // Homepage rows: each row is its own Layout gadget (HTML10–HTML15) with an
+    // empty grid. JS fills the grids from the public JSON feed (the data
+    // source). "New Apps" (row-new) takes the newest posts; the other rows
+    // take posts whose category or sections list matches the row label.
+    // A row with no matching posts is hidden.
+    [['row-trending', 'Trending'], ['row-new', null], ['row-games', 'Games'], ['row-sports', 'Sports'], ['row-tools', 'Tools'], ['row-popular', 'Popular']].forEach(function (pair) {
       var sec = $(pair[0]); if (!sec) return;
       var grid = sec.querySelector('.app-grid');
-      if (!grid || grid.children.length > 0) return;
-      var label = pair[1].toLowerCase();
-      var matches = items.filter(function (it) {
-        var cats = [];
+      if (!grid) return;
+      var label = pair[1] ? pair[1].toLowerCase() : null;
+      var matches = label ? items.filter(function (it) {
         return (it.meta && it.meta.category && it.meta.category.toLowerCase() === label) || (it.meta && (it.meta.sections || []).map(function (s) { return s.toLowerCase(); }).indexOf(label) !== -1);
-      }).slice(0, 12);
-      if (!matches.length) return;
+      }).slice(0, 12) : items.slice(0, 12);
+      if (!matches.length) { sec.style.display = 'none'; return; }
       grid.innerHTML = matches.map(function (it) {
         var icon = (it.meta && it.meta.icon) || MORPH_CONFIG.iconUrl;
         var rating = (it.meta && it.meta.rating) ? it.meta.rating + '/5' : '';
@@ -1192,11 +1653,168 @@ async function renderCategories() {
       snap.forEach(function (d) { var v = d.data(); if (v && v.name) list.push({ name: v.name, order: (typeof v.order === 'number' ? v.order : 99) }); });
       if (list.length) {
         list.sort(function (a, b) { return a.order - b.order || (a.name < b.name ? -1 : 1); });
-        names = list.map(function (c) { return c.name; });
+        // Union: Firestore names first (admin order), then any fallback
+        // default not already listed — so the bar always has every default
+        // category plus every admin-added category, even if a category
+        // gadget is missing from Layout (e.g. an older theme install).
+        var seen = {};
+        var merged = [];
+        list.forEach(function (c) { var k = c.name.toLowerCase(); if (!seen[k]) { seen[k] = true; merged.push(c.name); } });
+        FALLBACK_CATEGORIES.forEach(function (n) { var k = n.toLowerCase(); if (!seen[k]) { seen[k] = true; merged.push(n); } });
+        names = merged;
       }
     } catch (e) { console.warn('Morph APK: categories load failed', e); }
   }
-  bar.innerHTML = names.map(function (n) { return '<a href="/search/label/' + encodeURIComponent(n) + '">' + escHtml(n) + '</a>'; }).join('');
+  // The category bar is built from one LinkList gadget per category (Layout).
+  // Only ADD chips for categories that do not already have a gadget chip, so
+  // the same category is never shown twice. Gadget chips keep their Layout
+  // order; Firestore-only categories are appended at the end. A chip is
+  // recognised by its link text or by the label in its /search/label/ URL,
+  // so a renamed gadget chip still counts as the same category.
+  var existing = {};
+  bar.querySelectorAll('a').forEach(function (a) {
+    existing[a.textContent.trim().toLowerCase()] = true;
+    var href = a.getAttribute('href') || '';
+    var m = href.match(/\/search\/label\/(.+)$/);
+    if (m) existing[decodeURIComponent(m[1]).toLowerCase()] = true;
+  });
+  names.forEach(function (n) {
+    if (existing[n.toLowerCase()]) return;
+    var a = document.createElement('a');
+    a.href = '/search/label/' + encodeURIComponent(n);
+    a.textContent = n;
+    bar.appendChild(a);
+  });
+  // Start (or restart) the category carousel now that the chips are final.
+  initCatCarousel();
+  // The same merged list feeds the Categories dropdown in the menu.
+  allCategoryNames = names;
+  fillCatDropdown();
+}
+
+// ---------------- Categories dropdown in the menu ----------------
+// The "Categories" nav item opens a dropdown listing the SAME categories as
+// the category bar — the union renderCategories() builds (10 defaults +
+// admin-added Firestore categories). It is filled once at boot with the
+// fallback defaults (so it works before Firestore responds) and again after
+// Firestore loads, so it can never go stale. Clicking a category opens
+// /search/label/<name>. If the template did not render the dropdown markup
+// (e.g. the "Categories" link was edited in Layout so its target is no
+// longer #catBar), ensureCatDropdown() builds the same structure around
+// the nav link with href="#catBar" (or text "Categories") instead.
+var allCategoryNames = FALLBACK_CATEGORIES.slice();
+function ensureCatDropdown() {
+  var dd = $('catDropdown');
+  if (dd) return dd;
+  var nav = $('siteNav'); if (!nav) return null;
+  var trig = null;
+  nav.querySelectorAll('a').forEach(function (a) {
+    if (!trig && (a.getAttribute('href') === '#catBar' || a.textContent.trim() === 'Categories')) trig = a;
+  });
+  if (!trig) return null;
+  var wrap = document.createElement('span');
+  wrap.className = 'nav-drop-wrap';
+  trig.parentNode.insertBefore(wrap, trig);
+  wrap.appendChild(trig);
+  trig.classList.add('nav-drop-trigger');
+  trig.id = 'catDropTrigger';
+  dd = document.createElement('div');
+  dd.className = 'nav-dropdown';
+  dd.id = 'catDropdown';
+  wrap.appendChild(dd);
+  return dd;
+}
+function fillCatDropdown() {
+  var dd = ensureCatDropdown(); if (!dd) return;
+  var list = (allCategoryNames && allCategoryNames.length) ? allCategoryNames : FALLBACK_CATEGORIES;
+  dd.innerHTML = list.map(function (n) {
+    return '<a href="/search/label/' + encodeURIComponent(n) + '">' + escHtml(n) + '</a>';
+  }).join('');
+}
+
+// ---------------- Category carousel ----------------
+// Auto-playing horizontal carousel for #catBar: 3 chips visible at a time,
+// advancing one chip at a time, left to right, in an infinite loop. The chips
+// are cloned once so the wrap is seamless (the clones mirror the originals).
+// Auto-play pauses while the user hovers over or touches the bar and resumes
+// after; touch swipe works natively (overflow-x scroll) and snaps to the
+// nearest chip. A tap that follows a swipe does not open a category.
+var catCarouselTimer = null;
+var catCarouselPaused = false;
+var catCarouselPeriod = 0; // width of one full chip set incl. gaps (loop period)
+var catCarouselStep = 0;   // width of one chip + gap
+var catCarouselSuppressClick = false;
+function catCarouselChips(bar) {
+  return Array.prototype.slice.call(bar.querySelectorAll('a:not([data-cat-clone])'));
+}
+function stopCatCarousel() { if (catCarouselTimer) { clearInterval(catCarouselTimer); catCarouselTimer = null; } }
+function startCatCarousel() {
+  stopCatCarousel();
+  if (catCarouselPaused || !catCarouselPeriod) return;
+  catCarouselTimer = setInterval(catCarouselStepFn, 2500);
+}
+function catCarouselStepFn() {
+  var bar = $('catBar'); if (!bar || !catCarouselPeriod || !catCarouselStep) return;
+  // Keep scrollLeft inside the original set: clones mirror it, so the jump
+  // is invisible. Then advance one chip, smoothly.
+  if (bar.scrollLeft >= catCarouselPeriod) bar.scrollTo({ left: bar.scrollLeft - catCarouselPeriod, behavior: 'auto' });
+  bar.scrollTo({ left: bar.scrollLeft + catCarouselStep, behavior: 'smooth' });
+}
+function initCatCarousel() {
+  var bar = $('catBar'); if (!bar) return;
+  stopCatCarousel();
+  bar.querySelectorAll('a[data-cat-clone]').forEach(function (c) { c.remove(); });
+  var chips = catCarouselChips(bar);
+  if (chips.length < 2) { catCarouselPeriod = 0; return; }
+  // Only a carousel when the chips overflow the bar (3 fit on screen).
+  if (bar.scrollWidth <= bar.clientWidth + 1) { catCarouselPeriod = 0; return; }
+  chips.forEach(function (c) {
+    var cl = c.cloneNode(true);
+    cl.setAttribute('data-cat-clone', 'true');
+    cl.setAttribute('aria-hidden', 'true');
+    cl.setAttribute('tabindex', '-1');
+    bar.appendChild(cl);
+  });
+  var gap = 6;
+  catCarouselStep = chips[0].offsetWidth + gap;
+  // Period = one full set: sum of chip widths + one gap after each chip
+  // (the gap between the last original and the first clone counts too).
+  catCarouselPeriod = chips.reduce(function (w, c) { return w + c.offsetWidth; }, 0) + gap * chips.length;
+  if (!bar.getAttribute('data-cat-carousel-bound')) {
+    bar.setAttribute('data-cat-carousel-bound', 'true');
+    bar.addEventListener('mouseenter', function () { catCarouselPaused = true; stopCatCarousel(); });
+    bar.addEventListener('mouseleave', function () { catCarouselPaused = false; startCatCarousel(); });
+    bar.addEventListener('pointerdown', function () { catCarouselPaused = true; stopCatCarousel(); });
+    bar.addEventListener('pointerup', function () { setTimeout(function () { catCarouselPaused = false; startCatCarousel(); }, 2000); });
+    var swipeStartX = 0, swipeStartScroll = 0;
+    bar.addEventListener('touchstart', function (e) {
+      catCarouselPaused = true; stopCatCarousel();
+      swipeStartX = e.touches[0].clientX; swipeStartScroll = bar.scrollLeft;
+    }, { passive: true });
+    bar.addEventListener('touchend', function (e) {
+      var dx = Math.abs(((e.changedTouches[0] || {}).clientX || 0) - swipeStartX);
+      // A swipe must not open a category: suppress the click that follows one.
+      if (dx > 10 || Math.abs(bar.scrollLeft - swipeStartScroll) > 10) {
+        catCarouselSuppressClick = true;
+        setTimeout(function () { catCarouselSuppressClick = false; }, 350);
+      }
+      // Snap to the nearest chip, then resume auto-play after a short pause.
+      if (catCarouselStep) bar.scrollTo({ left: Math.round(bar.scrollLeft / catCarouselStep) * catCarouselStep, behavior: 'smooth' });
+      setTimeout(function () { catCarouselPaused = false; startCatCarousel(); }, 2000);
+    }, { passive: true });
+    bar.addEventListener('click', function (e) {
+      if (catCarouselSuppressClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopCatCarousel(); else if (!catCarouselPaused) startCatCarousel();
+    });
+    var catResizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (catResizeTimer) clearTimeout(catResizeTimer);
+      catResizeTimer = setTimeout(initCatCarousel, 250);
+    });
+  }
+  if (!catCarouselPaused) startCatCarousel();
 }
 
 // ---------------- Admin panel ----------------
@@ -1435,6 +2053,10 @@ async function uploadImageToStorage() {
 document.addEventListener('click', function (ev) {
   var t = ev.target;
   if (t.id === 'navToggle') { $('siteNav').classList.toggle('open'); }
+  if (t.id === 'catDropTrigger') { ev.preventDefault(); var dd = $('catDropdown'); if (dd) dd.classList.toggle('open'); }
+  // Tapping/clicking anywhere outside the Categories dropdown closes it
+  // (clicks inside the dropdown — e.g. on a category link — are left alone).
+  if (!t.closest || !t.closest('.nav-drop-wrap')) { var ddC = $('catDropdown'); if (ddC) ddC.classList.remove('open'); }
   if (t.id === 'sliderPrev') { var s = $('heroSlider'); if (s) s.scrollBy({ left: -340, behavior: 'smooth' }); }
   if (t.id === 'sliderNext') { var s2 = $('heroSlider'); if (s2) s2.scrollBy({ left: 340, behavior: 'smooth' }); }
   if (t.id === 'loginLink' || t.id === 'footerLoginLink') { ev.preventDefault(); openAuthModal('login'); }
@@ -1468,8 +2090,12 @@ $('guestDownloadBtn').addEventListener('click', function () { var u = pendingDow
 $('postForm').addEventListener('submit', savePost);
 $('downloadReadyBtn').addEventListener('click', function () { pendingDownloadUrl = null; });
 
+// Escape closes the Categories dropdown.
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var dd = $('catDropdown'); if (dd) dd.classList.remove('open'); } });
+
 // Page boot: guest browsing works without any login.
 renderCategories();
+fillCatDropdown(); // 10 fallback defaults now; renderCategories() re-fills it after Firestore loads.
 renderAppPage();
 enrichCards();
 fillCategorySelect();

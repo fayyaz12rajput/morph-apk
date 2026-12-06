@@ -154,7 +154,7 @@ Build the site to get approval, then link it:
 
 ## 8. File list
 
-- [morph-apk-template.xml](sandbox://workspace/morph-apk/morph-apk-template.xml) — the Blogger template (1,397 lines, verified well-formed XML).
+- [morph-apk-template.xml](sandbox://workspace/morph-apk/morph-apk-template.xml) — the Blogger template (2,022 lines, verified well-formed XML; module JS passes `node --check`).
 - [BUILD_NOTE.md](sandbox://workspace/morph-apk/BUILD_NOTE.md) — this note.
 - [morph-apk-logo.webp](sandbox://workspace/morph-apk/morph-apk-logo.webp) — header logo (upload + paste URL).
 - [morph-apk-icon.webp](sandbox://workspace/morph-apk/morph-apk-icon.webp) — square icon / favicon.
@@ -203,3 +203,112 @@ Build the site to get approval, then link it:
 - **Privacy Policy:** what data the site collects (Firebase login data — email, display name; Google Analytics if enabled; AdSense cookies if ads are shown), that no passwords are stored by the site, how users can request deletion of their account/data, and links to Google's privacy policy for Analytics/AdSense.
 - **Terms of Service:** the site lists free apps only; downloads are used at the visitor's own risk; the site is not affiliated with the app developers; users must not upload or share pirated content; the owner may remove any post.
 - **DMCA / Disclaimer:** the site respects copyright; if a rights holder believes content infringes, they can send a takedown notice (with the app name, post URL and proof of ownership) to the Contact email and the post will be removed promptly; a disclaimer that trademarks belong to their owners.
+
+---
+
+## 11. Template v3 (2026-12-06) — Blogger Layout sections (every part is its own gadget)
+
+The template was restructured so Blogger → Layout shows **separate sections and gadgets for every part** of the page, exactly like Blogger's own default templates. The user can add gadgets (every section has `showaddelement='yes'` and **no** `maxwidgets` limit — add Google's own gadgets such as Blog Archive, Labels, HTML/JavaScript from the "Add a Gadget" picker), reorder gadgets by dragging, and remove any gadget — **except Blog1**, which stays `locked='true'` (removing it would break the whole blog: no posts/pages would render). Every other widget is `locked='false'`.
+
+**File:** `morph-apk-template.xml` — 1,853 lines (was 1,479). Validated: XML parses with `python xml.etree.ElementTree`; the module JS passes `node --check`. The `<html>` tag is unchanged (`b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:version='2'` — required for widgets to register). No loading spinner anywhere. No new libraries or scripts.
+
+### Sections and widgets
+
+| Section (id / Layout name) | Widgets | What the user can change from Layout |
+|---|---|---|
+| `header` / Header | Header1 (Header) | Logo image + site title. The logo is the PNG icon URL `https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-icon.png`; the wide logo URL is `https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-logo.png` (paste it in the Header gadget to use the wide logo). `LOGO_URL_TO_REPLACE` is now only a JS fallback for cards/slider/app-page icons — the header logo does **not** come from it any more. |
+| `nav` / Menu | LinkList1 (LinkList) | Menu links (Home, Apps, Games, Categories). Login / Admin Panel / Logout stay in the template — they are auth controls, not links. |
+| `catBar` / Categories | LinkList4–LinkList13 (one LinkList per category: Apps, Games, Sports, Tools, Music, Video, Education, Communication, Photography, Finance) | Each category chip is its own gadget: rename it (edit the link text), reorder it (drag), remove it (delete the gadget). See "Categories" below. |
+| `ads-leaderboard` / Ads — Leaderboard | HTML1 (HTML) | Paste AdSense code here after approval. Empty/hidden until then. |
+| `main` / Main | Blog1 (Blog, **locked**) | The blog itself — hero slider, label/search results, app pages, static pages. Do not remove. |
+| `rows` / Homepage Rows | HTML10–HTML15 (one HTML gadget per row: Trending Apps, New Apps, Games, Sports Apps, Tools, Popular Apps) | Rename a row (edit the gadget title — it becomes the row heading), reorder rows (drag), remove a row (delete the gadget). See "Homepage rows" below. |
+| `footer` / Footer | HTML3 (Footer — About), LinkList2 (Footer — Quick Links), LinkList3 (Footer — Legal), HTML4 (Developer) | About text, quick links, legal links, developer block — each its own gadget. The copyright line stays in the template. |
+| `ads-footer` / Ads — Above Footer | HTML2 (HTML) | Paste AdSense code here after approval. Empty/hidden until then. |
+
+### Homepage rows — gadgets are the display, the feed is the data source
+
+- The six rows used to be server-rendered inside Blog1. They are now six HTML gadgets (HTML10–HTML15) in the `rows` section. Only the Blog widget has access to `data:posts`, so a row **cannot** be a server-rendered gadget — the row grids are empty in the template and are filled by JS (`enrichCards`) from the public JSON feed (`/feeds/posts/default?alt=json&max-results=150`). "New Apps" takes the newest posts; the other rows take posts whose category or sections list matches the row label. A row with no matching posts is hidden.
+- **Trade-off to know:** the row cards are no longer in the initial HTML — they appear after the feed loads. The hero slider, label/search pages, app pages and static pages are still server-rendered. Googlebot does execute JavaScript, so the row cards should still be indexed, but the homepage's first paint has no row cards until the feed returns. If a row ever stays empty, check the feed (`/feeds/posts/default?alt=json`) and the browser console.
+- **Adding a new row:** Layout → Homepage Rows → "Add a Gadget" → HTML/JavaScript, then paste a row shell with a new `id` (e.g. `row-puzzle`) and add the matching label to the `enrichCards` row list in the template (or the row will stay empty). The row heading is the gadget's title.
+
+### Categories — gadgets are the display, Firestore is the data source
+
+- The old single Label widget is gone — it lumped all categories into one gadget. Each category is now its own LinkList gadget (LinkList4–LinkList13), one link each, linking to `/search/label/<name>`. The section div itself **is** the `#catBar` bar (class `cat-bar`).
+- JS (`renderCategories`) no longer replaces the bar. It **merges**: it reads the Firestore `categories` collection (or the `FALLBACK_CATEGORIES` list when Firebase is not configured) and appends a chip **only** for categories that do not already have a gadget chip (matched by link text or by the label in the chip's `/search/label/` URL, so a renamed gadget still counts). Gadget chips keep their Layout order; Firestore-only categories are appended at the end. The same category is never shown twice.
+- **Adding a category:** create it in the admin panel (Firestore) and its chip appears in the bar automatically (JS appends it). To also manage it from Layout, add a matching gadget: Layout → Categories → "Add a Gadget" → LinkList, set the link text to the category name and the link to `/search/label/<name>`.
+- **Removing a category:** delete it in the admin panel (Firestore `categories`). Deleting only the Layout gadget does **not** remove it — JS re-adds its chip on the next load because the category is still in Firestore.
+
+### Developer block (footer, last thing)
+
+- HTML4 ("Developer") is the **last widget in the footer section**, after About / Quick Links / Legal. It spans the full footer width (`#HTML4 { grid-column: 1 / -1; }`).
+- It shows the developer's photo, name (default **Mr Fayyaz**), Gmail and contact info. Three new placeholders (also listed at the top of the template file):
+  - `DEVELOPER_PHOTO_URL_TO_REPLACE` — the developer's photo URL (paste your own).
+  - `DEVELOPER_GMAIL_TO_REPLACE` — the developer's Gmail.
+  - `DEVELOPER_CONTACT_TO_REPLACE` — phone / WhatsApp / website.
+- The block's default HTML lives in the widget's `content` setting, so the user can edit the photo, name, Gmail and contact details from Layout (edit the "Developer" gadget's content). The template also keeps the same block as a fallback in the widget's includable, so the block still shows if Blogger ever ignores the `content` setting. **Verify at install:** open Layout, check the Developer gadget shows the photo/name/Gmail/contact, and edit one value to confirm it updates on the live site.
+
+### What could NOT be made Layout-editable (and why)
+
+- **3 ad slots stay as hardcoded empty divs inside Blog1** (they cannot become sections — Blogger forbids `<b:section>` inside a widget's includable): below-hero (`ad-hero`), below-app-header (`ad-appheader`), in-article (`ad-incontent`). Paste AdSense code into those divs via Edit HTML after approval. The other 2 ad slots (leaderboard, above-footer) **are** Layout gadgets (HTML1, HTML2).
+- **LinkList fallback:** if the user deletes **all** links inside a LinkList gadget, the template's default links reappear (the includable falls back to them). To remove a menu/section entirely, delete the gadget instead of emptying it.
+- **New gadgets added from the "Add a Gadget" picker** use Blogger's built-in markup, not this template's custom shells — a user-added HTML gadget is a blank HTML gadget (paste your own HTML), and a user-added LinkList is a plain link list. Only the pre-built gadgets have the custom row/category/footer rendering.
+
+---
+
+## 12. Blog widget diagnosis + rewrite (2026-12-06) — Blog1 never registered
+
+**Symptom (verified on the live site by a browser task):** the Blog widget never registered in Blogger — Blogger → Layout showed the "main" section as an empty box with no Blog Posts gadget, and the live homepage and all static pages rendered an empty `<main>` (no hero, no rows, no post/page text). This survived a **clean reinstall** of the corrected template (`b:layoutsVersion='3'` on the `<html>` tag, all placeholders re-applied, theme saved cleanly with "Update successful."), and a marker test (plain text at the top of the Blog widget's `main` includable) never appeared — so it was **not** the layoutsVersion fix and **not** an XML save error. Header, category bar, footer and login modal all rendered — only Blog1 was missing.
+
+**Diagnosis (by elimination + comparison with a known-good v2 Blog widget from a real working template, and Blogger's official "Widget Tags for Layouts" docs):** no single line could be proven to be THE cause by inspection alone — every expression the old widget used is individually documented as valid. The old widget differed from every known-good Blog widget in three ways, and the rewrite removes all three at once:
+
+1. **Unguarded lambda `any` on `data:post.labels`** — the old slider and badge used `data:post.labels any (l => l.name == "Featured")` with no guard. Blogger's own community documentation shows the working form with a guard (`data:post.labels and data:post.labels any (...)`) — a post with no labels makes the lambda evaluate against an empty/null set, and Blogger's layout compiler drops the widget definition at install time instead of failing the save.
+2. **`!` on string values and the `empty` operator** — the old dispatch used `!data:blog.searchQuery` / `!data:blog.searchLabel` and `data:posts empty`. Both are absent from the operator lists in the modern Layouts-v3 engine references (which list only `not`, `and`, `or`, comparisons and `in`/`contains`).
+3. **The standard Blog-widget includable set was missing entirely** — the old widget defined only 5 includables (`main`, `post`, `postCard`, `slideCard`, `staticPage`). Blogger's own default Blog widget ships with ~55 includables (`postBody`, `postCommentsAndAd`, `feedLinks`, `postPagination`, `comments`, `commentForm`, …), and the Blogger community's prescribed fix for this exact symptom is a template that lets Blogger "generate the default code for the Blog Posts widget". The old widget gave the generator nothing standard to work with.
+4. **Bonus logic bug (not a registration cause):** the old slider limit `data:i &lt; 5` counted **all** posts, not Featured ones — if the first 5 posts were not Featured, the slider was empty even when Featured posts existed.
+
+**The rewrite (Blog1, lines ~543–808):** follows the standard Blog-widget structure from Blogger's default templates, keeping all custom rendering (hero slider, dispatch, postCard/slideCard/staticPage/post includables, `.morph-app-meta` app-page rendering, auto-SEO JSON-LD in `<head>`):
+
+- Page dispatch uses `data:view` — `isHomepage` / `isSearch` / `isLabel` / `isSingleItem` / `isArchive` / `isPage` — instead of `pageType` + `!searchQuery`/`!searchLabel`.
+- Featured slider uses a **guarded** lambda filter: `<b:loop values='data:posts filter (p => p.labels and p.labels any (l => l.name == "Featured"))' …>` with the 5-limit done the official way (`<b:include … cond='data:i &lt; 5'/>`), so the limit now counts Featured posts, not all posts.
+- "Editors Choice" badge uses the guarded lambda too. Empty-results note uses `not data:posts` instead of `data:posts empty`.
+- The widget now has `visible='true'`, and the **full standard includable set** is present (the 5 custom ones + the ~55 standard ones, mostly empty, copied from a known-good v2 Blog widget — `postBody` and `postCommentsAndAd` carry their standard content).
+- CSS: `#main, #Blog1 { display: contents; }` (same as the reference template) so the section/widget wrappers don't add layout layers; the `blog-posts hfeed` wrapper div is back in `main`, as in default templates.
+- Rows stay OUT of Blog1 (separate HTML gadgets in the "Homepage Rows" section, filled by JS from the feed). The 3 hardcoded ad-slot divs stay inside Blog1's includables (they cannot be sections).
+- JS hooks are unchanged: `#heroSlider`, `.app-card[data-post-id]` (enrichCards fills ratings/icons on server-rendered cards), `.app-description` with `data:post.body` (the `.morph-app-meta` block), slider prev/next buttons.
+
+**Verify at install (do this before anything else):** after installing this template, Blogger → Layout must show a **"Blog Posts"** gadget inside the **Main** section; the live homepage must show the hero heading "Apps for Android. Free APK downloads."; a label page (e.g. `/search/label/Apps`) must show app cards; an app post page must show the app layout; a static page (e.g. `/p/about.html`) must show its body text. **If Blog1 STILL does not register:** install a minimal Blog widget first (a self-closing `<b:widget id='Blog1' locked='true' title='Blog Posts' type='Blog' version='2'/>` with no includables, so Blogger generates its default code and the gadget appears in Layout), confirm posts render, then re-apply the custom includables one at a time to find the one Blogger rejects.
+
+---
+
+## 13. Category carousel (2026-12-06) — all categories + auto-play
+
+**Problem:** the live bar showed only the categories saved in Firestore ("Apps" + "Video editor", added by the user) — the 10 default categories from the LinkList gadgets did not appear (the live site was still running the pre-v3 template, which had no per-category gadgets). The user also wanted the bar to auto-play as a carousel.
+
+**Show-all fix (`renderCategories`):** the merge no longer replaces the fallback list with the Firestore list. It now builds a **union** — Firestore names first (admin order), then any fallback default not already listed — and appends chips for every name that does not already have a gadget chip. Result: the bar always contains the 10 defaults (Apps, Games, Sports, Tools, Music, Video, Education, Communication, Photography, Finance) **plus** every admin-added category, even if a category gadget is missing from Layout. Gadget chips keep their Layout order; Firestore-only categories are appended at the end; a category is never shown twice.
+
+**Carousel (`initCatCarousel`, called at the end of `renderCategories` and on window resize):**
+
+- **3 chips visible at a time** — each chip is `flex: 0 0 calc((100% - 12px) / 3)` in the `#catBar` flex row (2 × 6px gaps), centered text with ellipsis for long names. On wide screens the chips are wide (1/3 of the bar each) — that is the literal 3-at-a-time design.
+- **Auto-play** — every 2.5s the bar advances **one chip** to the left (smooth scroll). **Infinite loop** — the chips are cloned once (marked `data-cat-clone`, `aria-hidden`, `tabindex="-1"`) so the wrap is seamless: when the scroll passes one full set, it jumps back by exactly one set, invisibly.
+- **Pause / resume** — auto-play pauses while the user hovers over the bar, presses it, or touches it, and resumes ~2s after they leave/lift their finger. It also pauses when the browser tab is hidden.
+- **Swipe** — native horizontal touch scrolling works (overflow-x); on touch end the bar snaps to the nearest chip. A tap that follows a swipe does **not** open a category (click suppression for 350ms after a swipe); a plain tap still opens `/search/label/<name>`.
+- **Automatic** — the carousel renders from whatever chips exist in the bar (gadget chips + JS-merged Firestore chips), so a category added in the admin panel joins the carousel automatically (renderCategories re-runs the carousel init). If 3 or fewer chips fit (nothing to scroll), the carousel stays off.
+- No loading spinner or overlay anywhere (as required).
+
+---
+
+## 14. Categories dropdown in the menu (2026-12-06) — "Categories" opens a list of all categories
+
+**Problem:** the menu had a "Categories" item, but clicking it showed no categories — it was just a link to `#catBar` (scroll to the category bar). The user wants: tap "Categories" in the menu → a dropdown opens listing **all ten** categories (plus any the admin adds).
+
+**How it works:**
+
+- **Markup (LinkList1 includable):** the "Categories" link is rendered inside a `<span class='nav-drop-wrap'>` with an empty `<div class='nav-dropdown' id='catDropdown'>` next to it. The link is matched by its target `#catBar` (`data:link.target == "#catBar"`), so the gadget-managed link text and URL stay editable from Layout — renaming the link in Layout does not break the dropdown. The fallback branch (`data:links empty`) renders the same wrap with the hardcoded "Categories" text. The trigger keeps its `href='#catBar'`, so if JS ever fails the link still scrolls to the category bar (progressive enhancement).
+- **Data — same source as the category bar, never a second list:** `renderCategories()` stores its merged list (Firestore names first, then the 10 defaults — the union) in `allCategoryNames`, and `fillCatDropdown()` renders that list into the dropdown. It is filled once at boot with the 10 fallback defaults (works before Firestore responds) and again at the end of `renderCategories()` after Firestore loads. A category added in the admin panel therefore appears in the dropdown automatically — no separate list to keep in sync.
+- **JS fallback (`ensureCatDropdown`):** if the dropdown markup is missing (e.g. the "Categories" link was edited in Layout so its target is no longer `#catBar`), the script finds the nav link with `href="#catBar"` (or text "Categories") and builds the same wrap + dropdown around it.
+- **Desktop:** hover opens the dropdown (gated to `@media (hover: hover)`, so it never triggers on touch devices); click on the trigger toggles it open/closed; clicking anywhere else or pressing Escape closes it.
+- **Mobile:** tap the trigger to open, tap again (or anywhere else) to close. Inside the hamburger menu the dropdown is `position: static` and full-width, so it expands in-line below the trigger instead of overlaying the menu. Tapping a category opens `/search/label/<name>` (same as the bar chips).
+- **Styling:** dark navy `#1e1e42` panel, green `#00e676` hover, same font/padding as the other menu links, caret `▾` after the trigger text.
+- **Untouched:** Home, Apps, Games links and the Login/Admin/Logout auth controls are exactly as before; all 8 sections, Blog1, carousel and Firebase config are unchanged; no spinner.
+
+**Verify at install:** open the live site on desktop — hover "Categories" (dropdown shows all 10 + "Video editor"), click it (toggles). On a phone — open the hamburger menu, tap "Categories" (dropdown expands in-line), tap a category (opens its label page), tap elsewhere (dropdown closes). Add a category in the admin panel and check it appears in the dropdown too.
