@@ -597,7 +597,7 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
            the standard Blog-widget structure from Blogger's own default templates:
            page dispatch uses data:view (isHomepage / isSearch / isLabel /
            isSingleItem / isArchive / isPage); the Featured slider uses a guarded
-           lambda filter with the loop index as the limit; the full standard
+           lambda check per post; the full standard
            includable set is present (even the empty ones Blogger's widget
            generator expects). No unguarded lambda, no "!" on strings, no
            "empty" operator. -->
@@ -617,8 +617,8 @@ input, textarea, select { font-family: inherit; font-size: 15px; }
                 <div class='slider-wrap'>
                   <button class='slider-btn prev' id='sliderPrev' type='button'>&#8249;</button>
                   <div class='slider' id='heroSlider'>
-                    <b:loop values='data:posts filter (p => p.labels and p.labels any (l => l.name == "Featured"))' var='post' index='i'>
-                      <b:include data='post' name='slideCard' cond='data:i &lt; 5'/>
+                    <b:loop values='data:posts' var='post'>
+                      <b:if cond='data:post.labels and data:post.labels any (l => l.name == "Featured")'><b:include data='post' name='slideCard'/></b:if>
                     </b:loop>
                   </div>
                   <button class='slider-btn next' id='sliderNext' type='button'>&#8250;</button>
