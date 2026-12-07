@@ -40,6 +40,18 @@
   <title><data:blog.pageTitle/></title>
   <!-- FAVICON: replace FAVICON_URL_TO_REPLACE with the hosted URL of morph-apk-icon.webp (upload it first, see BUILD_NOTE.md). You can also set the favicon in Blogger Settings > Favicon. -->
   <link href='FAVICON_URL_TO_REPLACE' rel='icon' type='image/webp'/>
+  <!-- LINK PREVIEW IMAGE (non-post pages only): Blogger's all-head-content
+       below auto-generates one og:image per post image on the page, so the
+       homepage link preview used to show whatever the newest post's icon
+       was (e.g. the New Flex logo). This explicit Morph logo tag comes
+       FIRST, so link previews (WhatsApp, Facebook, chat apps) always show
+       Morph branding. Post pages are excluded — their own app icon stays
+       the preview image there. -->
+  <b:if cond='data:blog.pageType != "item"'>
+    <meta content='https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-logo.png' property='og:image'/>
+    <meta content='https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-logo.png' name='twitter:image'/>
+    <meta content='summary_large_image' name='twitter:card'/>
+  </b:if>
   <b:include data='blog' name='all-head-content'/>
   <!-- GOOGLE ANALYTICS (placeholder — uncomment and replace GA_MEASUREMENT_ID_TO_REPLACE with your GA4 Measurement ID, e.g. G-XXXXXXXXXX, after creating a GA4 property for this site. See BUILD_NOTE.md §2.) -->
   <!-- <script async='async' src='https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID_TO_REPLACE'></script>
@@ -57,7 +69,7 @@
    dark navy (#141432) + green/teal gradient (#00e676 -> #00bfa5)
    ============================================================ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; background: #141432; }
+html { -webkit-text-size-adjust: 100%; background: #f4f6fb; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f4f6fb; color: #1c1c28; line-height: 1.55; font-size: 16px; display: flex; flex-direction: column; min-height: 100vh; }
 a { color: #2f80ed; text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -133,7 +145,7 @@ main { flex: 1 0 auto; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .section-head h2 { font-size: 20px; }
 .section-head a { font-size: 14px; font-weight: 700; white-space: nowrap; }
-.app-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.app-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; }
 .app-card:hover { box-shadow: 0 6px 18px rgba(16,24,40,.12); }
 .app-card-link { display: flex; flex-direction: column; gap: 8px; color: inherit; flex: 1; min-width: 0; }
@@ -168,6 +180,9 @@ main { flex: 1 0 auto; }
 .download-btn-big { display: inline-block; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; font-size: 18px; padding: 13px 34px; border-radius: 12px; border: 0; box-shadow: 0 4px 14px rgba(0,191,165,.4); }
 .download-btn-big:hover { text-decoration: none; filter: brightness(1.06); }
 .download-btn-big.disabled { background: #d1d5db; color: #6b7280; box-shadow: none; cursor: not-allowed; }
+.download-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.download-btn-play { background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; box-shadow: 0 4px 14px rgba(0,191,165,.4); }
+.download-btn-apk { background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; box-shadow: 0 4px 14px rgba(220,38,38,.4); }
 .download-note { font-size: 13px; color: #6b7280; margin-top: 8px; }
 /* App-page chrome is hidden until the post's app metadata is found (JS adds .has-app-data). Plain posts (no metadata) render as a normal blog post. */
 .app-chrome { display: none; }
@@ -271,6 +286,8 @@ main { flex: 1 0 auto; }
 .btn-ghost { background: #eef2f7; color: #374151; }
 .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+.admin-search { display: flex; gap: 8px; margin: 10px 0; }
+.admin-search input[type='search'] { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
 .admin-table th, .admin-table td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
 .admin-table th { color: #6b7280; }
 .setup-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px; }
@@ -280,7 +297,7 @@ main { flex: 1 0 auto; }
 .oldver-row input, .oldver-row select { flex: 1 1 120px; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .app-grid { grid-template-columns: repeat(4, 1fr); }
+  .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
@@ -293,7 +310,7 @@ main { flex: 1 0 auto; }
   .nav-drop-wrap { display: flex; flex-direction: column; width: 100%; }
   .nav-dropdown { position: static; box-shadow: none; border: 0; background: rgba(255,255,255,.06); margin: 2px 0 6px; }
   .site-search { order: 3; flex-basis: 100%; }
-  .app-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .app-card { padding: 10px; }
   .app-icon { width: 52px; height: 52px; }
   .slide { flex-basis: 270px; }
@@ -308,10 +325,43 @@ main { flex: 1 0 auto; }
   .modal { padding-top: 20px; }
 }
 @media (max-width: 480px) {
-  .app-grid { grid-template-columns: repeat(2, 1fr); }
+  .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-logo { font-size: 19px; }
   .gallery img { height: 170px; }
 }
+/* ---------- §22 Mobile overflow fix (2026-12-07) ----------
+   DIAGNOSIS (verified on the live site at phone width, browser task
+   b7a417e1): the homepage was ~1100 CSS px wide on a ~384px phone — the
+   app-grid's cards were ~520px wide in a 2-column grid, so the page
+   scrolled sideways ~720px. The white/dark split was the consequence:
+   body (#f4f6fb) is only viewport-wide, while html (#141432 dark navy)
+   paints the whole scrollable canvas, so everything past ~one viewport
+   width showed as dark navy. The hero heading (~423px, not wrapping) and
+   the cut-off slides were the same overflow. FIXES: (a) minmax(0,1fr)
+   tracks (plain 1fr = minmax(auto,1fr) lets an item's min-content —
+   notably .app-desc's -webkit-box line-clamp, whose min-content is its
+   full single-line width ~510px — force the tracks wider than the
+   container); (b) min-width:0 on the grid's ancestors (flex items of
+   body) so no wrapper can be forced wider than the viewport; (c) light
+   html background so any overflow region matches the content instead of
+   dark navy; (d) overflow-x:clip safety net (unlike hidden, clip does
+   NOT break the sticky header); (e) long words/URLs inside cards can
+   break; (f) hero heading + slide sized for phones. */
+#rows, #rows .widget, .section, .app-grid { min-width: 0; }
+.app-name, .app-desc { overflow-wrap: anywhere; }
+html, body { overflow-x: clip; }
+@media (max-width: 480px) {
+  .hero h2 { font-size: 20px; overflow-wrap: break-word; }
+  .slide { flex: 0 0 78%; }
+}
+/* ---------- §23 Hero slider auto-play (2026-12-07) ----------
+   User: featured posts at the top must be ONE line and rotate by
+   themselves (khud ba khud round hoti rahe). The slider was manual-only
+   (‹ › buttons). Now it auto-advances one slide every 3s and loops round
+   forever (cloned slides, same trick as the category carousel); pauses on
+   hover/touch/button tap and while the tab is hidden, resumes ~3s after.
+   Single row is explicit (flex-wrap:nowrap). */
+.slider { flex-wrap: nowrap; }
 /* ---------- Blogger Layout sections ---------- */
 /* Blogger renders each b:section and b:widget as a wrapper div.
    display:contents takes those wrappers out of the page layout, so the
@@ -748,7 +798,10 @@ main { flex: 1 0 auto; }
                 <span class='security-badge'>&#10003; Safe &#38; verified</span>
               </div>
               <div class='app-details' id='appDetails'></div>
-              <a class='download-btn-big' href='#' id='downloadBtn'>Download APK</a>
+              <div class='download-btns'>
+                <a class='download-btn-big download-btn-play' href='#' id='downloadPlayBtn' style='display:none;'>Download Play Store</a>
+                <a class='download-btn-big download-btn-apk' href='#' id='downloadBtn'>Download APK</a>
+              </div>
               <p class='download-note'>Free download. No login needed — you can download right away, or log in for a faster experience.</p>
             </div>
           </div>
@@ -1140,14 +1193,20 @@ main { flex: 1 0 auto; }
     <h3>All posts</h3>
     <p><button class='btn btn-primary' id='connectBloggerBtn' type='button'>Connect Blogger (owner login)</button> &#160; <span id='bloggerStatus'>Blogger not connected</span></p>
     <p style='margin-top:10px;'><button class='btn btn-ghost' id='refreshPostsBtn' type='button'>Refresh list</button> &#160; <button class='btn btn-primary' id='newPostBtn' type='button'>+ New Post</button></p>
+    <p class='admin-search'><input id='adminPostSearch' placeholder='Search posts by name...' type='search'/> <button class='btn btn-primary' id='searchPostsBtn' type='button'>Search</button> <button class='btn btn-ghost' id='clearSearchBtn' type='button'>Clear</button></p>
     <table class='admin-table'>
       <thead><tr><th>Title</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
-      <tbody id='adminPostsBody'><tr><td colspan='4'>Connect Blogger to load posts.</td></tr></tbody>
+      <tbody id='adminPostsBody'><tr><td colspan='4'>Loading posts...</td></tr></tbody>
     </table>
   </div>
 
   <div class='admin-body' id='tab-editor' style='display:none;'>
     <h3 id='editorTitle'>New app post</h3>
+    <div id='editorEmpty'>
+      <p>To edit a post, first search for it in the <b>Posts</b> tab and click <b>Edit</b> — the editor opens here with that post loaded. Or start a new post with <b>+ New Post</b>.</p>
+      <p id='editorEmptyMsg' style='margin-top:10px; font-size:14px;'></p>
+      <p style='margin-top:10px;'><button class='btn btn-primary' id='gotoPostsBtn' type='button'>Search posts</button></p>
+    </div>
     <form id='postForm'>
       <input id='postId' type='hidden'/>
       <label for='fTitle'>App name (post title) *</label>
@@ -1182,8 +1241,10 @@ main { flex: 1 0 auto; }
       <input id='fRatingsCount' placeholder='e.g. 2370' type='text'/>
       <label for='fDownloads'>Downloads count</label>
       <input id='fDownloads' placeholder='e.g. 51.4M' type='text'/>
-      <label for='fDownload'>APK download link (ADMIN ONLY) * — this link is attached to the Download button. The APK file itself is NOT uploaded here.</label>
-      <input id='fDownload' placeholder='https://... direct download link for the APK' required='required' type='url'/>
+      <label for='fDownload'>APK download link (ADMIN ONLY) — shown as the RED "Download APK" button. The APK file itself is NOT uploaded here.</label>
+      <input id='fDownload' placeholder='https://... direct download link for the APK' type='url'/>
+      <label for='fPlayStore'>Google Play Store link (optional) — shown as the GREEN "Download Play Store" button. Leave empty if the app is not on the Play Store.</label>
+      <input id='fPlayStore' placeholder='https://play.google.com/store/apps/details?id=...' type='url'/>
       <label>Screenshots (up to 6 image URLs)</label>
       <input class='fShot' placeholder='Screenshot 1 URL' type='url'/>
       <input class='fShot' placeholder='Screenshot 2 URL' type='url'/>
@@ -1266,7 +1327,7 @@ const MORPH_CONFIG = {
 
 const firebaseReady = MORPH_CONFIG.firebaseConfig.apiKey !== 'FIREBASE_WEB_API_KEY_TO_REPLACE';
 let app = null, auth = null, db = null, storage = null;
-let currentUser = null, isAdminUser = false, pendingDownloadUrl = null, authMode = 'login', resetOobCode = null;
+let currentUser = null, isAdminUser = false, pendingDownloadUrl = null, pendingDownloadLabel = '', authMode = 'login', resetOobCode = null;
 
 if (firebaseReady) {
   try {
@@ -1321,6 +1382,7 @@ async function onAuthChanged(user) {
     // popup blocker can stop it).
     if (pendingDownloadUrl) {
       $('downloadReadyBtn').href = pendingDownloadUrl;
+      if (pendingDownloadLabel) $('downloadReadyBtn').textContent = pendingDownloadLabel;
       $('downloadReady').style.display = 'block';
       openAuthModal('login');
     }
@@ -1481,6 +1543,7 @@ function handleDownloadClick(ev) {
   if (!currentUser) {
     ev.preventDefault();
     pendingDownloadUrl = url;
+    pendingDownloadLabel = ev.currentTarget.textContent;
     openAuthModal('login', 'download');
   }
   // logged-in users: the link works directly, no prompt.
@@ -1527,10 +1590,21 @@ function renderAppPage() {
   if (meta.android) details.push('<span>Requires: <b>' + escHtml(meta.android) + '</b></span>');
   details.push('<span>Price: <b>Free</b></span>');
   var det = $('appDetails'); if (det) det.innerHTML = details.join('');
-  // Download button: the admin-provided link is attached here (admin panel only).
-  var dl = $('downloadBtn');
+  // TWO download buttons: GREEN "Download Play Store" (Play Store link) and
+  // RED "Download APK" (direct APK link). Each shows only when its link
+  // exists. OLD posts have only "download": if it is a Play URL it feeds the
+  // green button, otherwise the red one (backwards compatible).
+  var playUrl = meta.playStore || '';
+  var apkUrl = meta.download || '';
+  if (!playUrl && apkUrl.indexOf('play.google.com') !== -1) { playUrl = apkUrl; apkUrl = ''; }
+  var playBtn = $('downloadPlayBtn'), dl = $('downloadBtn');
+  if (playBtn) {
+    if (playUrl) { playBtn.href = playUrl; playBtn.style.display = ''; playBtn.addEventListener('click', handleDownloadClick); }
+    else { playBtn.style.display = 'none'; }
+  }
   if (dl) {
-    if (meta.download) { dl.href = meta.download; dl.addEventListener('click', handleDownloadClick); }
+    if (apkUrl) { dl.href = apkUrl; dl.addEventListener('click', handleDownloadClick); }
+    else if (playUrl) { dl.style.display = 'none'; }
     else { dl.href = '#'; dl.classList.add('disabled'); dl.textContent = 'Download link not set'; }
   }
   // Screenshots gallery (up to 6 images).
@@ -1650,6 +1724,8 @@ function enrichCards() {
         return '<article class="app-card" data-post-id="' + escAttr(it.id) + '"><a class="app-card-link" href="' + escAttr(it.url) + '"><img class="app-icon" src="' + escAttr(icon) + '" alt="' + escAttr(it.title) + '"/><h3 class="app-name">' + escHtml(it.title) + '</h3><p class="app-desc">' + escHtml(it.meta && it.meta.short ? it.meta.short : '') + '</p><span class="app-rating">\u2605\u2605\u2605\u2605\u2605 <small class="rating-text">' + escHtml(rating) + '</small></span></a><a class="app-dl" href="' + escAttr(it.url) + '">Download</a></article>';
       }).join('');
     });
+    // Start (or restart) the hero slider auto-play now that the slides are final.
+    initHeroSlider();
   }).catch(function (e) { console.warn('Morph APK: feed enrichment failed', e); });
 }
 
@@ -1826,7 +1902,70 @@ function initCatCarousel() {
       catResizeTimer = setTimeout(initCatCarousel, 250);
     });
   }
-  if (!catCarouselPaused) startCatCarousel();
+  if (!heroSliderPaused) startHeroSlider();
+}
+
+// ---------------- Hero slider auto-play (§23) ----------------
+// The featured posts at the top are ONE horizontal line that rotates by
+// itself: advance one slide every 3s and loop round forever (cloned slides
+// make the jump back invisible, same trick as the category carousel).
+// Pauses while the user hovers, touches, swipes or taps ‹ ›, and while the
+// tab is hidden; resumes ~3s after the user lets go.
+var heroSliderTimer = null;
+var heroSliderPaused = false;
+var heroSliderPeriod = 0; // width of one full slide set incl. gaps (loop period)
+var heroSliderStep = 0;   // width of one slide + gap
+function stopHeroSlider() { if (heroSliderTimer) { clearInterval(heroSliderTimer); heroSliderTimer = null; } }
+function startHeroSlider() {
+  stopHeroSlider();
+  if (heroSliderPaused || !heroSliderPeriod) return;
+  heroSliderTimer = setInterval(heroSliderStepFn, 3000);
+}
+function heroSliderStepFn() {
+  var s = $('heroSlider'); if (!s || !heroSliderPeriod || !heroSliderStep) return;
+  if (s.scrollLeft >= heroSliderPeriod) s.scrollTo({ left: s.scrollLeft - heroSliderPeriod, behavior: 'auto' });
+  s.scrollTo({ left: s.scrollLeft + heroSliderStep, behavior: 'smooth' });
+}
+function restartHeroSliderSoon() {
+  heroSliderPaused = true; stopHeroSlider();
+  setTimeout(function () { heroSliderPaused = false; startHeroSlider(); }, 3000);
+}
+function initHeroSlider() {
+  var s = $('heroSlider'); if (!s) return;
+  stopHeroSlider();
+  s.querySelectorAll('.slide[data-hero-clone]').forEach(function (c) { c.remove(); });
+  var slides = Array.prototype.slice.call(s.querySelectorAll('.slide'));
+  if (slides.length < 2) { heroSliderPeriod = 0; return; }
+  // Only auto-play when the slides overflow the slider (more than fit on screen).
+  if (s.scrollWidth <= s.clientWidth + 1) { heroSliderPeriod = 0; return; }
+  slides.forEach(function (sl) {
+    var cl = sl.cloneNode(true);
+    cl.setAttribute('data-hero-clone', 'true');
+    cl.setAttribute('aria-hidden', 'true');
+    cl.setAttribute('tabindex', '-1');
+    s.appendChild(cl);
+  });
+  var gap = 14;
+  heroSliderStep = slides[0].offsetWidth + gap;
+  heroSliderPeriod = slides.reduce(function (w, sl) { return w + sl.offsetWidth; }, 0) + gap * slides.length;
+  if (!s.getAttribute('data-hero-slider-bound')) {
+    s.setAttribute('data-hero-slider-bound', 'true');
+    s.addEventListener('mouseenter', function () { heroSliderPaused = true; stopHeroSlider(); });
+    s.addEventListener('mouseleave', function () { heroSliderPaused = false; startHeroSlider(); });
+    s.addEventListener('pointerdown', function () { heroSliderPaused = true; stopHeroSlider(); });
+    s.addEventListener('pointerup', function () { restartHeroSliderSoon(); });
+    s.addEventListener('touchstart', function () { heroSliderPaused = true; stopHeroSlider(); }, { passive: true });
+    s.addEventListener('touchend', function () { restartHeroSliderSoon(); }, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopHeroSlider(); else if (!heroSliderPaused) startHeroSlider();
+    });
+    var heroResizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (heroResizeTimer) clearTimeout(heroResizeTimer);
+      heroResizeTimer = setTimeout(initHeroSlider, 250);
+    });
+  }
+  if (!heroSliderPaused) startHeroSlider();
 }
 
 // ---------------- Admin panel ----------------
@@ -1839,12 +1978,22 @@ function openAdminPanel() {
   $('adminWelcome').textContent = 'Welcome, ' + (currentUser.displayName || MORPH_CONFIG.adminDisplayName);
   fillCategorySelect();
   loadCategoriesAdmin();
-  if (bloggerAccessToken) { $('bloggerStatus').textContent = 'Blogger connected'; loadAdminPosts(); }
+  if (bloggerAccessToken) { $('bloggerStatus').textContent = 'Blogger connected'; }
+  loadAdminPosts(); // works without the Blogger connection too (public feed).
 }
 function closeAdminPanel() { $('adminPanel').classList.remove('open'); }
+// The edit form opens ONLY after a post is chosen (Edit) or + New Post —
+// never by just opening the "New / Edit Post" tab. Until then the tab
+// shows a short guide + a Search posts button instead of the blank form.
+var editorOpen = false;
 function switchAdminTab(name) {
   document.querySelectorAll('.admin-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === name); });
   ['posts', 'editor', 'categories'].forEach(function (n) { var el = $('tab-' + n); if (el) el.style.display = (n === name) ? '' : 'none'; });
+  if (name === 'editor') {
+    $('editorTitle').style.display = editorOpen ? '' : 'none';
+    $('postForm').style.display = editorOpen ? '' : 'none';
+    $('editorEmpty').style.display = editorOpen ? 'none' : '';
+  }
 }
 function initBloggerOAuth() {
   if (!window.google || !google.accounts || !google.accounts.oauth2) { console.warn('Morph APK: Google Identity Services not loaded yet.'); return false; }
@@ -1878,23 +2027,61 @@ async function bloggerFetch(path, options) {
   if (res.status === 204) return null;
   return res.json();
 }
-async function loadAdminPosts() {
+// POST LIST + SEARCH (admin panel): lists ALL published posts and searches
+// them by title. Works WITHOUT the Blogger connection too: it then reads the
+// PUBLIC Blogger feed (no login needed), so posts are always visible and
+// searchable. Editing, deleting or saving a post still needs "Connect
+// Blogger" (the Blogger API) — the Edit button says so when not connected.
+// Clicking Edit on a result opens the post in the editor; the editor tab
+// itself never shows the blank form until a post is chosen (editorOpen).
+function searchAdminPosts() {
+  var q = ($('adminPostSearch').value || '').trim();
+  loadAdminPosts(q);
+}
+async function loadAdminPosts(q) {
   var body = $('adminPostsBody');
-  if (!bloggerAccessToken) { body.innerHTML = '<tr><td colspan="4">Press "Connect Blogger" first (owner login).</td></tr>'; return; }
   body.innerHTML = '<tr><td colspan="4">Loading posts...</td></tr>';
   try {
-    var live = await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts?fetchImages=true&maxResults=50&status=LIVE');
-    var rows = (live.items || []).map(function (p) { return { id: p.id, title: p.title, status: 'LIVE', updated: p.updated }; });
+    var rows = [];
+    if (bloggerAccessToken) {
+      var url = '/blogs/' + MORPH_CONFIG.blogId + '/posts?fetchImages=true&maxResults=50&status=LIVE';
+      if (q) url += '&q=' + encodeURIComponent(q);
+      var live = await bloggerFetch(url);
+      rows = (live.items || []).map(function (p) { return { id: p.id, title: p.title, status: 'LIVE', updated: p.updated }; });
+    } else {
+      // No Blogger connection: the public feed needs no login at all.
+      var feedUrl = '/feeds/posts/default?alt=json&max-results=50';
+      if (q) feedUrl += '&q=' + encodeURIComponent(q);
+      var res = await fetch(feedUrl);
+      var j = await res.json();
+      rows = (j.feed && j.feed.entry ? j.feed.entry : []).map(function (e) {
+        var idm = (e.id.$t || '').match(/post-(\d+)/);
+        return { id: idm ? idm[1] : '', title: e.title.$t, status: 'LIVE', updated: (e.updated && e.updated.$t) || (e.published && e.published.$t) || '' };
+      });
+      // The public feed may ignore the q parameter — filter by title here
+      // too, so search always works.
+      if (q) { var needle = q.toLowerCase(); rows = rows.filter(function (r) { return r.title.toLowerCase().indexOf(needle) !== -1; }); }
+    }
     body.innerHTML = rows.length ? rows.map(function (r) {
       return '<tr><td>' + escHtml(r.title) + '</td><td>' + r.status + '</td><td>' + escHtml((r.updated || '').slice(0, 10)) + '</td><td><button class="btn btn-ghost" data-edit="' + escAttr(r.id) + '" type="button">Edit</button> <button class="btn btn-danger" data-del="' + escAttr(r.id) + '" type="button">Delete</button></td></tr>';
-    }).join('') : '<tr><td colspan="4">No posts yet.</td></tr>';
+    }).join('') : '<tr><td colspan="4">' + (q ? 'No posts found for "' + escHtml(q) + '".' : 'No posts yet.') + '</td></tr>';
     body.querySelectorAll('[data-edit]').forEach(function (b) { b.addEventListener('click', function () { openPostForm(b.getAttribute('data-edit')); }); });
     body.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { deletePost(b.getAttribute('data-del')); }); });
   } catch (e) { body.innerHTML = '<tr><td colspan="4">' + escHtml(e.message) + '</td></tr>'; }
 }
 async function openPostForm(postId) {
+  if (postId && !bloggerAccessToken) {
+    // Listing/search work without the connection (public feed), but opening
+    // a post for editing needs the Blogger API.
+    editorOpen = false;
+    switchAdminTab('editor');
+    $('editorEmptyMsg').textContent = 'Press "Connect Blogger" first (owner login) — editing a post needs the Blogger connection.';
+    return;
+  }
+  editorOpen = true;
   switchAdminTab('editor');
   $('postFormMsg').textContent = '';
+  $('editorEmptyMsg').textContent = '';
   $('deletePostBtn').style.display = 'none';
   if (!postId) {
     $('editorTitle').textContent = 'New app post';
@@ -1923,6 +2110,7 @@ async function openPostForm(postId) {
       $('fRatingsCount').value = meta.ratingsCount || '';
       $('fDownloads').value = meta.downloads || '';
       $('fDownload').value = meta.download || '';
+      $('fPlayStore').value = meta.playStore || '';
       $('fYoutube').value = meta.youtube || '';
       var shots = document.querySelectorAll('.fShot');
       (meta.screenshots || []).forEach(function (u, i) { if (shots[i]) shots[i].value = u; });
@@ -1965,6 +2153,7 @@ function collectPostForm() {
     ratingsCount: $('fRatingsCount').value.trim(),
     downloads: $('fDownloads').value.trim(),
     download: $('fDownload').value.trim(),
+    playStore: $('fPlayStore').value.trim(),
     screenshots: shots,
     youtube: $('fYoutube').value.trim(),
     description: $('fDescription').value,
@@ -1976,7 +2165,7 @@ function collectPostForm() {
 // featured image), then a hidden metadata block the template reads to build
 // the app page, then the long description.
 function buildPostContent(f) {
-  var meta = { short: f.short, category: f.category, sections: f.sections, icon: f.icon, version: f.version, size: f.size, android: f.android, rating: f.rating, ratingsCount: f.ratingsCount, downloads: f.downloads, download: f.download, screenshots: f.screenshots, youtube: f.youtube, oldVersions: f.oldVersions };
+  var meta = { short: f.short, category: f.category, sections: f.sections, icon: f.icon, version: f.version, size: f.size, android: f.android, rating: f.rating, ratingsCount: f.ratingsCount, downloads: f.downloads, download: f.download, playStore: f.playStore, screenshots: f.screenshots, youtube: f.youtube, oldVersions: f.oldVersions };
   var html = '';
   if (f.icon) html += '<p><img src="' + escAttr(f.icon) + '" alt="' + escAttr(f.title) + '"/></p>';
   html += '<div class="morph-app-meta" style="display:none" data-app=\'' + escAttr(JSON.stringify(meta)) + '\'></div>';
@@ -1987,7 +2176,7 @@ async function savePost(ev) {
   ev.preventDefault();
   var f = collectPostForm();
   var msg = $('postFormMsg');
-  if (!f.title || !f.short || !f.icon || !f.download) { msg.textContent = 'Please fill in: app name, one-line description, icon URL and the APK download link.'; return; }
+  if (!f.title || !f.short || !f.icon || (!f.download && !f.playStore)) { msg.textContent = 'Please fill in: app name, one-line description, icon URL and at least one download link (APK link or Play Store link).'; return; }
   if (!bloggerAccessToken) { msg.textContent = 'Press "Connect Blogger" first (owner login) — posts are published through the owner\'s Blogger account.'; return; }
   msg.textContent = 'Saving...';
   var payload = { title: f.title, content: buildPostContent(f), labels: f.labels, status: f.status };
@@ -2021,7 +2210,17 @@ async function fillCategorySelect() {
       var snap = await getDocs(collection(db, 'categories'));
       var list = [];
       snap.forEach(function (d) { var v = d.data(); if (v && v.name) list.push(v.name); });
-      if (list.length) names = list;
+      if (list.length) {
+        // Union (same as the category bar): Firestore names first, then any
+        // fallback default not already listed — otherwise the dropdown only
+        // ever shows the 2 Firestore categories (Apps, Video editor) and
+        // the admin cannot pick Games, Sports, Tools, etc. for a new post.
+        var seen = {};
+        var merged = [];
+        list.forEach(function (n) { var k = n.toLowerCase(); if (!seen[k]) { seen[k] = true; merged.push(n); } });
+        FALLBACK_CATEGORIES.forEach(function (n) { var k = n.toLowerCase(); if (!seen[k]) { seen[k] = true; merged.push(n); } });
+        names = merged;
+      }
     } catch (e) {}
   }
   sel.innerHTML = names.map(function (n) { return '<option value="' + escAttr(n) + '">' + escHtml(n) + '</option>'; }).join('');
@@ -2069,8 +2268,8 @@ document.addEventListener('click', function (ev) {
   // Tapping/clicking anywhere outside the Categories dropdown closes it
   // (clicks inside the dropdown — e.g. on a category link — are left alone).
   if (!t.closest || !t.closest('.nav-drop-wrap')) { var ddC = $('catDropdown'); if (ddC) ddC.classList.remove('open'); }
-  if (t.id === 'sliderPrev') { var s = $('heroSlider'); if (s) s.scrollBy({ left: -340, behavior: 'smooth' }); }
-  if (t.id === 'sliderNext') { var s2 = $('heroSlider'); if (s2) s2.scrollBy({ left: 340, behavior: 'smooth' }); }
+  if (t.id === 'sliderPrev') { var s = $('heroSlider'); if (s) s.scrollBy({ left: -340, behavior: 'smooth' }); restartHeroSliderSoon(); }
+  if (t.id === 'sliderNext') { var s2 = $('heroSlider'); if (s2) s2.scrollBy({ left: 340, behavior: 'smooth' }); restartHeroSliderSoon(); }
   if (t.id === 'loginLink' || t.id === 'footerLoginLink') { ev.preventDefault(); openAuthModal('login'); }
   if (t.id === 'logoutBtn' || t.id === 'adminLogout') { doLogout(); }
   if (t.id === 'adminLink') { ev.preventDefault(); openAdminPanel(); }
@@ -2080,8 +2279,11 @@ document.addEventListener('click', function (ev) {
   if (t.id === 'adminClose') { closeAdminPanel(); }
   if (t.id === 'connectBloggerBtn') { connectBlogger(); }
   if (t.id === 'refreshPostsBtn') { loadAdminPosts(); }
+  if (t.id === 'searchPostsBtn') { searchAdminPosts(); }
+  if (t.id === 'clearSearchBtn') { $('adminPostSearch').value = ''; loadAdminPosts(); }
   if (t.id === 'newPostBtn') { openPostForm(null); }
-  if (t.id === 'cancelPostBtn') { switchAdminTab('posts'); }
+  if (t.id === 'cancelPostBtn') { editorOpen = false; switchAdminTab('posts'); }
+  if (t.id === 'gotoPostsBtn') { switchAdminTab('posts'); }
   if (t.id === 'deletePostBtn') { var pid = $('postId').value; if (pid) deletePost(pid); }
   if (t.id === 'addOldVerBtn') { addOldVerRow(); }
   if (t.id === 'uploadImageBtn') { uploadImageToStorage(); }
@@ -2100,6 +2302,7 @@ $('emailForm').addEventListener('submit', doEmailAuth);
 $('resetForm').addEventListener('submit', doResetPassword);
 $('guestDownloadBtn').addEventListener('click', function () { var u = pendingDownloadUrl; pendingDownloadUrl = null; closeAuthModal(); if (u) window.open(u, '_blank'); });
 $('postForm').addEventListener('submit', savePost);
+$('adminPostSearch').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); searchAdminPosts(); } });
 $('downloadReadyBtn').addEventListener('click', function () { pendingDownloadUrl = null; });
 
 // Escape closes the Categories dropdown.
@@ -2110,6 +2313,7 @@ renderCategories();
 fillCatDropdown(); // 10 fallback defaults now; renderCategories() re-fills it after Firestore loads.
 renderAppPage();
 enrichCards();
+initHeroSlider(); // server-rendered slides (if any); enrichCards re-starts it after the feed fill.
 fillCategorySelect();
 handleResetLinkOnLoad();
 //]]></script>
