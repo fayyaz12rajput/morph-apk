@@ -120,8 +120,8 @@ main { flex: 1 0 auto; }
 
 /* ---------- Hero / featured slider ---------- */
 .hero { background: linear-gradient(135deg,#141432,#1e2a5a 60%,#0a5c46); color: #fff; padding: 24px 0 20px; margin: 0 -16px; }
-.hero h2 { font-size: 22px; margin: 0 0 4px; }
-.hero .hero-sub { color: #c9cdea; font-size: 14px; margin-bottom: 14px; }
+.hero h2 { font-size: 22px; margin: 0 0 4px; text-align: center; }
+.hero .hero-sub { color: #c9cdea; font-size: 14px; margin-bottom: 14px; text-align: center; }
 .slider-wrap { position: relative; }
 .slider { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
 .slider::-webkit-scrollbar { display: none; }
@@ -734,8 +734,8 @@ html, body { overflow-x: clip; }
           <b:if cond='data:view.isHomepage'>
             <section class='hero'>
               <div class='container'>
-                <h2>Apps for Android. Free APK downloads.</h2>
-                <p class='hero-sub'>Safe and up-to-date apps and games, with old versions and screenshots.</p>
+                <h2>Free APK downloads</h2>
+                <p class='hero-sub'>Safe and up-to-date apps</p>
                 <div class='slider-wrap'>
                   <button class='slider-btn prev' id='sliderPrev' type='button'>&#8249;</button>
                   <div class='slider' id='heroSlider'>
@@ -1458,6 +1458,11 @@ async function onAuthChanged(user) {
     loginLink.style.display = '';
     chip.style.display = 'none'; logoutBtn.style.display = 'none'; adminLink.style.display = 'none';
   }
+  // §35b: re-render the comment form when auth state changes (sign-in,
+  // sign-out, or a restored session after the page rendered). Without this,
+  // a signed-in user whose session restores after render never sees the
+  // comment form — it stays stuck on "Please login".
+  if (currentCommentPostId && $('commentFormWrap')) renderCommentForm(currentCommentPostId);
 }
 
 // Save signup/login user data so the user can log in anytime (Auth + Firestore "users").
@@ -1726,8 +1731,10 @@ function renderAppPage() {
 // first), plus a form for signed-in users. The query uses only
 // where('postId') and sorts in JS, so no Firestore composite index is needed.
 var commentRating = 0;
+var currentCommentPostId = null; // §35b: post id for the comment form, so auth changes can re-render it.
 function initComments(postId) {
   if (!postId) return;
+  currentCommentPostId = postId;
   var wrap = $('commentsWrap'); if (!wrap) return;
   if (!db) { var sm = $('commentsSummary'); if (sm) sm.textContent = 'Comments are not available right now.'; return; }
   renderCommentForm(postId);
