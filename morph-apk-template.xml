@@ -1313,7 +1313,7 @@ html, body { overflow-x: clip; }
 // Blogger API v3). ORIGINAL code for the Morph APK site.
 // ============================================================
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, fetchSignInMethodsForEmail, verifyPasswordResetCode, confirmPasswordReset, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, addDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js';
 
@@ -1485,11 +1485,15 @@ async function doEmailAuth(ev) {
   } catch (e) { showError(friendlyAuthError(e)); }
 }
 // FORGOT PASSWORD: user enters the Gmail their account was made with.
-// FIRST checks whether an account exists on that Gmail
-// (fetchSignInMethodsForEmail): if not, shows "This account is not
-// registered on this Gmail" and sends nothing. If it exists, a reset link
-// is emailed; the link opens this blog, where the user enters the NEW
-// password TWICE to verify it (see doResetPassword).
+// A reset link is emailed; the link opens this blog, where the user enters
+// the NEW password TWICE to verify it (see doResetPassword).
+// §29: NO "does this account exist" check first. Firebase's Email
+// Enumeration Protection (on by default) makes fetchSignInMethodsForEmail
+// return empty for EVERY email, so the old check always said "not
+// registered" and the reset email was never sent. Now the reset email is
+// sent directly; if the Gmail has no account, Firebase sends nothing and
+// we still show the same generic message (this is how all major sites do
+// it — it does not reveal whether an account exists).
 async function doForgotPassword(ev) {
   ev.preventDefault();
   var email = $('authEmail').value.trim();
@@ -1497,10 +1501,8 @@ async function doForgotPassword(ev) {
   if (!email) { showError('Please enter your email address above first, then click "Forgot Password?".'); return; }
   if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
   try {
-    var methods = await fetchSignInMethodsForEmail(auth, email);
-    if (!methods || !methods.length) { showError('This account is not registered on this Gmail. Please check the email address or create a new account.'); return; }
     await sendPasswordResetEmail(auth, email, { url: MORPH_CONFIG.blogUrl + '/', handleCodeInApp: true });
-    showSuccess('Password reset link sent to ' + email + '. Open the link in that Gmail, then enter your new password twice to update it.');
+    showSuccess('If an account exists on ' + email + ', a password reset link has been sent. Open the link in that Gmail, then enter your new password twice to update it.');
   } catch (e) { showError(friendlyAuthError(e)); }
 }
 // RESET PASSWORD (after clicking the emailed link): the new password is
