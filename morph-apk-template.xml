@@ -73,7 +73,7 @@ a:hover { text-decoration: underline; }
 img { max-width: 100%; }
 button { font-family: inherit; cursor: pointer; }
 input, textarea, select { font-family: inherit; font-size: 15px; }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 8px; }
 main { flex: 1 0 auto; }
 
 /* ---------- Header ---------- */
@@ -138,8 +138,8 @@ main { flex: 1 0 auto; }
 .slider-btn.next { right: -6px; }
 
 /* ---------- Sections & app cards ---------- */
-.section { padding: 8px 0 4px; }
-.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.section { padding: 4px 0 4px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
 .section-head h2 { font-size: 20px; }
 .section-head a { font-size: 14px; font-weight: 700; white-space: nowrap; }
 /* ---------- §27 App rows are carousels: 4 per line on desktop, 2 on phones (2026-12-07) ----------
@@ -153,9 +153,9 @@ main { flex: 1 0 auto; }
    and the hero slider). The "See all" link still opens the full category
    page. The §25 main-width fix still matters: the hero slider inside
    main still forces main wide without it. */
-.app-grid { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+.app-grid { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
 .app-grid::-webkit-scrollbar { display: none; }
-.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; flex: 0 0 calc((100% - 24px) / 4); scroll-snap-align: start; }
+.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; flex: 0 0 calc((100% - 18px) / 4); scroll-snap-align: start; }
 .app-card:hover { box-shadow: 0 6px 18px rgba(16,24,40,.12); }
 .app-card-link { display: flex; flex-direction: column; gap: 8px; color: inherit; flex: 1; min-width: 0; }
 .app-card-link:hover { text-decoration: none; }
@@ -167,7 +167,7 @@ main { flex: 1 0 auto; }
 .app-dl { margin-top: auto; display: block; text-align: center; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; padding: 9px 10px; border-radius: 10px; font-size: 14px; }
 .app-dl:hover { text-decoration: none; filter: brightness(1.05); }
 /* §30: Recently Posted — 20 newest posts in a grid (10 cols desktop, 2 rows), at the bottom of the homepage above the footer. Compact cards: icon + name + rating only (no description, no Download button — tap the card to open the app page). */
-.recent-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.recent-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
 .recent-grid .app-card { flex: none; padding: 10px 6px; text-align: center; align-items: center; }
 .recent-grid .app-card-link { align-items: center; text-align: center; }
 .recent-grid .app-icon { width: 48px; height: 48px; border-radius: 12px; margin: 0 auto; }
@@ -209,6 +209,25 @@ main { flex: 1 0 auto; }
 .app-page.has-app-data .app-chrome { display: block; }
 .app-page.has-app-data .app-hero { display: flex; }
 .app-page .app-hero { display: none; }
+/* §35: Comments &amp; star ratings on app pages. */
+.comments-section { margin: 20px 0; }
+.comments-summary { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; font-size: 15px; }
+.comments-summary .stars { color: #f5a623; font-size: 18px; letter-spacing: 1px; }
+.comment-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.comment-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.comment-author { font-weight: 700; font-size: 14px; }
+.comment-stars { color: #f5a623; letter-spacing: 1px; }
+.comment-date { color: #6b7280; font-size: 12px; }
+.comment-text { font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+.comment-form { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-top: 12px; }
+.comment-form textarea { width: 100%; min-height: 80px; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; resize: vertical; box-sizing: border-box; }
+.star-picker { font-size: 26px; line-height: 1; margin-bottom: 8px; }
+.star-picker span { cursor: pointer; color: #d1d5db; }
+.star-picker span.on { color: #f5a623; }
+.comment-login-note { color: #6b7280; font-size: 14px; }
+.comment-msg { font-size: 14px; margin-top: 8px; }
+.comment-msg.err { color: #b91c1c; }
+.comment-msg.ok { color: #047857; }
 /* Screenshots gallery (supports up to 6 images) */
 .gallery { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 12px; }
 .gallery::-webkit-scrollbar { height: 8px; }
@@ -325,11 +344,11 @@ main { flex: 1 0 auto; }
   .nav-drop-wrap { display: flex; flex-direction: column; width: 100%; }
   .nav-dropdown { position: static; box-shadow: none; border: 0; background: rgba(255,255,255,.06); margin: 2px 0 6px; }
   .site-search { order: 3; flex-basis: 100%; }
-  .app-grid { gap: 6px; }
+  .app-grid { gap: 4px; }
   /* §32: full-width cards on phones — no side space (main padding 0); headings keep a small inset. */
   main.container { padding: 0; }
   .section-head { padding: 0 12px; }
-  .app-card { flex-basis: calc((100% - 6px) / 2); }
+  .app-card { flex-basis: calc((100% - 4px) / 2); }
   .app-card { padding: 10px; }
   .app-icon { width: 52px; height: 52px; }
   .slide { flex-basis: 270px; }
@@ -878,6 +897,13 @@ html, body { overflow-x: clip; }
           <section class='related-apps app-chrome' id='relatedWrap'>
             <h2 style='font-size: 20px; margin-bottom: 12px;'>More apps like this</h2>
             <div class='app-grid' id='relatedGrid'></div>
+          </section>
+
+          <section class='comments-section app-chrome' id='commentsWrap'>
+            <h2 style='font-size: 20px; margin-bottom: 12px;'>Comments &amp; Ratings</h2>
+            <div class='comments-summary' id='commentsSummary'></div>
+            <div id='commentsList'></div>
+            <div id='commentFormWrap'></div>
           </section>
         </article>
       </b:includable>
@@ -1687,6 +1713,112 @@ function renderAppPage() {
       if (cards) grid.innerHTML = cards; else { var rw = $('relatedWrap'); if (rw) rw.style.display = 'none'; }
     }).catch(function () { var rw = $('relatedWrap'); if (rw) rw.style.display = 'none'; });
   } else { var rw2 = $('relatedWrap'); if (rw2) rw2.style.display = 'none'; }
+  // §35: Comments & star ratings for this post.
+  initComments(article.id.replace('post-', ''));
+}
+
+// ---------------- §35: Comments & star ratings on app pages ----------------
+// Visitors can comment on any app post and give a 1-5 star rating, like
+// Blogger's own comments. Stored in the Firestore 'comments' collection
+// (public read; create only when signed in; no edit/delete, so comments are
+// permanent). Each doc: postId, uid, author, rating, text, createdAt.
+// The page shows the average user rating and the comment list (newest
+// first), plus a form for signed-in users. The query uses only
+// where('postId') and sorts in JS, so no Firestore composite index is needed.
+var commentRating = 0;
+function initComments(postId) {
+  if (!postId) return;
+  var wrap = $('commentsWrap'); if (!wrap) return;
+  if (!db) { var sm = $('commentsSummary'); if (sm) sm.textContent = 'Comments are not available right now.'; return; }
+  renderCommentForm(postId);
+  loadComments(postId);
+}
+function loadComments(postId) {
+  var list = $('commentsList'), sum = $('commentsSummary');
+  if (!list || !db) return;
+  list.innerHTML = '<p class="comment-login-note">Loading comments…</p>';
+  var q = query(collection(db, 'comments'), where('postId', '==', postId));
+  getDocs(q).then(function (snap) {
+    var items = [];
+    snap.forEach(function (d) { items.push(d.data()); });
+    items.sort(function (a, b) {
+      var ta = (a.createdAt && a.createdAt.toMillis) ? a.createdAt.toMillis() : 0;
+      var tb = (b.createdAt && b.createdAt.toMillis) ? b.createdAt.toMillis() : 0;
+      return tb - ta;
+    });
+    if (!items.length) {
+      if (sum) sum.innerHTML = '<span class="stars">☆☆☆☆☆</span><span>No ratings yet — be the first to comment!</span>';
+      list.innerHTML = '<p class="comment-login-note">No comments yet.</p>';
+      return;
+    }
+    var total = 0; items.forEach(function (c) { total += (parseInt(c.rating, 10) || 0); });
+    var avg = total / items.length;
+    if (sum) sum.innerHTML = '<span class="stars">' + starsText(avg) + '</span><span><b>' + avg.toFixed(1) + '/5</b> from ' + items.length + (items.length === 1 ? ' rating' : ' ratings') + '</span>';
+    list.innerHTML = items.map(function (c) {
+      var date = '';
+      if (c.createdAt && c.createdAt.toDate) { try { date = c.createdAt.toDate().toLocaleDateString(); } catch (e) {} }
+      return '<div class="comment-item"><div class="comment-head"><span class="comment-author">' + escHtml(c.author || 'User') + '</span><span class="comment-stars">' + starsText(c.rating || 0) + '</span><span class="comment-date">' + escHtml(date) + '</span></div><div class="comment-text">' + escHtml(c.text || '') + '</div></div>';
+    }).join('');
+  }).catch(function () {
+    list.innerHTML = '<p class="comment-login-note">Could not load comments. Please try again later.</p>';
+  });
+}
+function renderCommentForm(postId) {
+  var fw = $('commentFormWrap'); if (!fw) return;
+  if (!currentUser) {
+    fw.innerHTML = '<p class="comment-login-note">Please <a href="#" id="commentLoginLink">login</a> to write a comment and give a rating.</p>';
+    var lk = $('commentLoginLink');
+    if (lk) lk.addEventListener('click', function (e) { e.preventDefault(); openAuthModal('login'); });
+    return;
+  }
+  commentRating = 0;
+  fw.innerHTML = '<div class="comment-form"><div class="star-picker" id="starPicker"><span data-v="1">☆</span><span data-v="2">☆</span><span data-v="3">☆</span><span data-v="4">☆</span><span data-v="5">☆</span></div><textarea id="commentText" placeholder="Write your comment here…" maxlength="1000"></textarea><div><button class="btn btn-primary" id="commentSubmit" type="button">Post Comment</button></div><p class="comment-msg" id="commentMsg"></p></div>';
+  var picker = $('starPicker');
+  if (picker) {
+    var stars = picker.querySelectorAll('span');
+    stars.forEach(function (s) {
+      s.addEventListener('click', function () { setCommentRating(parseInt(s.getAttribute('data-v'), 10)); });
+    });
+  }
+  var btn = $('commentSubmit');
+  if (btn) btn.addEventListener('click', function () { submitComment(postId); });
+}
+function setCommentRating(n) {
+  commentRating = n;
+  var picker = $('starPicker'); if (!picker) return;
+  var stars = picker.querySelectorAll('span');
+  stars.forEach(function (s, i) {
+    s.textContent = (i < n) ? '★' : '☆';
+    s.classList.toggle('on', i < n);
+  });
+}
+function submitComment(postId) {
+  var msg = $('commentMsg');
+  function fail(t) { if (msg) { msg.textContent = t; msg.className = 'comment-msg err'; } }
+  if (!currentUser) { fail('Please login first to comment.'); return; }
+  if (!commentRating || commentRating < 1 || commentRating > 5) { fail('Please pick a star rating (1–5) first.'); return; }
+  var ta = $('commentText');
+  var text = ta ? ta.value.trim() : '';
+  if (!text) { fail('Please write a comment.'); return; }
+  if (text.length > 1000) { fail('Comment is too long (max 1000 characters).'); return; }
+  if (!db) { fail('Comments are not available right now.'); return; }
+  var btn = $('commentSubmit'); if (btn) btn.disabled = true;
+  addDoc(collection(db, 'comments'), {
+    postId: postId,
+    uid: currentUser.uid,
+    author: currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'User'),
+    rating: commentRating,
+    text: text,
+    createdAt: serverTimestamp()
+  }).then(function () {
+    if (msg) { msg.textContent = 'Thank you! Your comment was posted.'; msg.className = 'comment-msg ok'; }
+    commentRating = 0;
+    loadComments(postId);
+    renderCommentForm(postId);
+  }).catch(function (e) {
+    if (btn) btn.disabled = false;
+    fail('Could not post your comment. Please try again. (' + (e && e.code ? e.code : 'error') + ')');
+  });
 }
 
 // ---------------- Feed enrichment (ratings, icons, row/slider fallback) ----------------
