@@ -145,8 +145,20 @@ main { flex: 1 0 auto; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .section-head h2 { font-size: 20px; }
 .section-head a { font-size: 14px; font-weight: 700; white-space: nowrap; }
-.app-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
-.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; }
+/* ---------- §27 App rows are carousels: 4 per line on desktop, 2 on phones (2026-12-07) ----------
+   User: on the home screen, desktop shows FOUR apps in one line (4 columns)
+   and phones show TWO apps in one line; and every category row must keep
+   moving by itself, one after another, like a carousel. So each .app-grid
+   is now ONE horizontal line (flex row, horizontal scroll + snap), not a
+   multi-row grid: 4 cards visible on desktop, 2 on phones (flex-basis
+   below), and initRowCarousels() in the script auto-advances it every 3s
+   and loops forever (cloned cards, same trick as the category carousel
+   and the hero slider). The "See all" link still opens the full category
+   page. The §25 main-width fix still matters: the hero slider inside
+   main still forces main wide without it. */
+.app-grid { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+.app-grid::-webkit-scrollbar { display: none; }
+.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; flex: 0 0 calc((100% - 42px) / 4); scroll-snap-align: start; }
 .app-card:hover { box-shadow: 0 6px 18px rgba(16,24,40,.12); }
 .app-card-link { display: flex; flex-direction: column; gap: 8px; color: inherit; flex: 1; min-width: 0; }
 .app-card-link:hover { text-decoration: none; }
@@ -297,7 +309,6 @@ main { flex: 1 0 auto; }
 .oldver-row input, .oldver-row select { flex: 1 1 120px; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
-  .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
@@ -310,7 +321,8 @@ main { flex: 1 0 auto; }
   .nav-drop-wrap { display: flex; flex-direction: column; width: 100%; }
   .nav-dropdown { position: static; box-shadow: none; border: 0; background: rgba(255,255,255,.06); margin: 2px 0 6px; }
   .site-search { order: 3; flex-basis: 100%; }
-  .app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .app-grid { gap: 10px; }
+  .app-card { flex-basis: calc((100% - 10px) / 2); }
   .app-card { padding: 10px; }
   .app-icon { width: 52px; height: 52px; }
   .slide { flex-basis: 270px; }
@@ -325,7 +337,6 @@ main { flex: 1 0 auto; }
   .modal { padding-top: 20px; }
 }
 @media (max-width: 480px) {
-  .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-logo { font-size: 19px; }
   .gallery img { height: 170px; }
 }
@@ -346,7 +357,9 @@ main { flex: 1 0 auto; }
    html background so any overflow region matches the content instead of
    dark navy; (d) overflow-x:clip safety net (unlike hidden, clip does
    NOT break the sticky header); (e) long words/URLs inside cards can
-   break; (f) hero heading + slide sized for phones. */
+   break; (f) hero heading + slide sized for phones.
+   NOTE (2026-12-07, §27): the .app-grid rules in (a) are gone — the rows
+   are now flex carousels (see §27). The rest of this fix still applies. */
 #rows, #rows .widget, .section, .app-grid { min-width: 0; }
 .app-name, .app-desc { overflow-wrap: anywhere; }
 html, body { overflow-x: clip; }
@@ -368,9 +381,9 @@ html, body { overflow-x: clip; }
    margins does (main 384px, grid 352px, cards 171px, 2 per row).
    FIX: below the container's own max-width (1200px), main stretches to
    the viewport (margin 0, min-width 0, max-width none). Above 1200px the
-   centred 1200px desktop layout is unchanged. After this, the homepage
-   grids are ~292px with ~141px cards, 2 per row — the same compact size
-   as the "More apps like this" cards on app pages. */
+   centred 1200px desktop layout is unchanged. NOTE (§27): the rows are
+   now flex carousels — 4 cards visible on desktop, 2 on phones — and
+   this main-width fix is still what lets them fit the viewport. */
 @media (max-width: 1200px) {
   main.container { margin: 0; min-width: 0; max-width: none; }
 }
@@ -1746,6 +1759,8 @@ function enrichCards() {
     });
     // Start (or restart) the hero slider auto-play now that the slides are final.
     initHeroSlider();
+    // Start (or restart) the row carousels now that the cards are final.
+    initRowCarousels();
   }).catch(function (e) { console.warn('Morph APK: feed enrichment failed', e); });
 }
 
@@ -1986,6 +2001,94 @@ function initHeroSlider() {
     });
   }
   if (!heroSliderPaused) startHeroSlider();
+}
+
+// ---------------- Row carousels (§27) ----------------
+// Every app row (homepage Trending/New/Games/Sports/Tools/Popular, the
+// label/search/archive grids and the related-apps row) is ONE horizontal
+// line that rotates by itself: advance one card every 3s and loop round
+// forever (cloned cards make the jump back invisible, same trick as the
+// category carousel and the hero slider). 4 cards visible on desktop,
+// 2 on phones (see the .app-grid / .app-card CSS). Pauses while the user
+// hovers, touches or swipes, and while the tab is hidden; resumes ~3s
+// after the user lets go. A swipe never opens a card link by accident
+// (the click after a swipe is suppressed, same as the category bar).
+// Re-inits after the feed fill (enrichCards) and on resize.
+var rowCarouselBound = false;
+function rowCarouselStop(grid) { if (grid._rowTimer) { clearInterval(grid._rowTimer); grid._rowTimer = null; } }
+function rowCarouselStart(grid) {
+  rowCarouselStop(grid);
+  if (grid._rowPaused || !grid._rowPeriod) return;
+  grid._rowTimer = setInterval(function () { rowCarouselStep(grid); }, 3000);
+}
+function rowCarouselStep(grid) {
+  if (!grid._rowPeriod || !grid._rowStep) return;
+  if (grid.scrollLeft >= grid._rowPeriod) grid.scrollTo({ left: grid.scrollLeft - grid._rowPeriod, behavior: 'auto' });
+  grid.scrollTo({ left: grid.scrollLeft + grid._rowStep, behavior: 'smooth' });
+}
+function rowCarouselRestartSoon(grid) {
+  grid._rowPaused = true; rowCarouselStop(grid);
+  setTimeout(function () { grid._rowPaused = false; rowCarouselStart(grid); }, 3000);
+}
+function initRowCarousels() {
+  document.querySelectorAll('.app-grid').forEach(function (grid) {
+    rowCarouselStop(grid);
+    grid.querySelectorAll('.app-card[data-row-clone]').forEach(function (c) { c.remove(); });
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.app-card'));
+    if (cards.length < 2) { grid._rowPeriod = 0; return; }
+    // Only a carousel when the cards overflow the grid (more than fit on screen).
+    if (grid.scrollWidth <= grid.clientWidth + 1) { grid._rowPeriod = 0; return; }
+    cards.forEach(function (card) {
+      var cl = card.cloneNode(true);
+      cl.setAttribute('data-row-clone', 'true');
+      cl.setAttribute('aria-hidden', 'true');
+      cl.setAttribute('tabindex', '-1');
+      cl.querySelectorAll('a').forEach(function (a) { a.setAttribute('tabindex', '-1'); });
+      grid.appendChild(cl);
+    });
+    var gap = parseFloat(getComputedStyle(grid).gap) || 14;
+    grid._rowStep = cards[0].offsetWidth + gap;
+    grid._rowPeriod = cards.reduce(function (w, c) { return w + c.offsetWidth; }, 0) + gap * cards.length;
+    if (!grid.getAttribute('data-row-carousel-bound')) {
+      grid.setAttribute('data-row-carousel-bound', 'true');
+      grid.addEventListener('mouseenter', function () { grid._rowPaused = true; rowCarouselStop(grid); });
+      grid.addEventListener('mouseleave', function () { grid._rowPaused = false; rowCarouselStart(grid); });
+      grid.addEventListener('pointerdown', function () { grid._rowPaused = true; rowCarouselStop(grid); });
+      grid.addEventListener('pointerup', function () { rowCarouselRestartSoon(grid); });
+      grid.addEventListener('touchstart', function (e) {
+        grid._rowPaused = true; rowCarouselStop(grid);
+        grid._swipeX = e.touches[0].clientX; grid._swipeScroll = grid.scrollLeft;
+      }, { passive: true });
+      grid.addEventListener('touchend', function (e) {
+        var dx = Math.abs(((e.changedTouches[0] || {}).clientX || 0) - (grid._swipeX || 0));
+        // A swipe must not open a card: suppress the click that follows one.
+        if (dx > 10 || Math.abs(grid.scrollLeft - (grid._swipeScroll || 0)) > 10) {
+          grid._suppressClick = true;
+          setTimeout(function () { grid._suppressClick = false; }, 350);
+        }
+        // Snap to the nearest card, then resume auto-play after a short pause.
+        if (grid._rowStep) grid.scrollTo({ left: Math.round(grid.scrollLeft / grid._rowStep) * grid._rowStep, behavior: 'smooth' });
+        rowCarouselRestartSoon(grid);
+      }, { passive: true });
+      grid.addEventListener('click', function (e) {
+        if (grid._suppressClick) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
+    }
+    if (!grid._rowPaused) rowCarouselStart(grid);
+  });
+  if (!rowCarouselBound) {
+    rowCarouselBound = true;
+    document.addEventListener('visibilitychange', function () {
+      document.querySelectorAll('.app-grid').forEach(function (g) {
+        if (document.hidden) rowCarouselStop(g); else if (!g._rowPaused) rowCarouselStart(g);
+      });
+    });
+    var rowResizeTimer = null;
+    window.addEventListener('resize', function () {
+      if (rowResizeTimer) clearTimeout(rowResizeTimer);
+      rowResizeTimer = setTimeout(initRowCarousels, 250);
+    });
+  }
 }
 
 // ---------------- Admin panel ----------------
@@ -2350,6 +2453,7 @@ fillCatDropdown(); // 10 fallback defaults now; renderCategories() re-fills it a
 renderAppPage();
 enrichCards();
 initHeroSlider(); // server-rendered slides (if any); enrichCards re-starts it after the feed fill.
+initRowCarousels(); // app rows are carousels (§27); enrichCards re-starts it after the feed fill.
 fillCategorySelect();
 handleResetLinkOnLoad();
 //]]></script>
