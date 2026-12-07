@@ -24,9 +24,6 @@
      photo https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-developer.jpg
      Gmail mfayyazrajput1@gmail.com. The Contact line was removed — add it back
      when the developer gives a phone/WhatsApp number.)
-  GitHub OAuth Client ID / Secret are entered in the Firebase
-  console (Authentication > Sign-in method > GitHub) — NOT in
-  this file. See BUILD_NOTE.md.
   The header logo image is set in the Header1 gadget (Blogger →
   Layout) — change it there. The wide logo URL is
   https://raw.githubusercontent.com/fayyaz12rajput/morph-apk/main/morph-apk-logo.png
@@ -269,9 +266,7 @@ main { flex: 1 0 auto; }
 .modal-box .modal-sub { color: #6b7280; font-size: 14px; margin-bottom: 16px; }
 .auth-error { display: none; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 9px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
 .auth-error.show { display: block; }
-.social-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #d1d5db; background: #fff; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
-.social-btn.github { background: #24292f; color: #fff; border-color: #24292f; }
-.auth-divider { text-align: center; color: #9ca3af; font-size: 13px; margin: 12px 0; }
+/* §28: .social-btn/.auth-divider removed with Google/GitHub login. */
 .auth-form input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 9px; margin-bottom: 10px; }
 .auth-form button[type='submit'] { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; font-size: 16px; }
 .auth-switch { text-align: center; font-size: 14px; margin-top: 12px; }
@@ -1171,9 +1166,7 @@ html, body { overflow-x: clip; }
     <p class='modal-sub' id='authSub'>Login to download. Your account stays logged in on this device.</p>
     <div class='auth-error' id='authError'></div>
     <div class='auth-success' id='authSuccess'></div>
-    <button class='social-btn' id='googleBtn' type='button'>Continue with Google</button>
-    <button class='social-btn github' id='githubBtn' type='button'>Continue with GitHub</button>
-    <div class='auth-divider'>or continue with email</div>
+    <!-- §28: Google/GitHub login removed — email/password only. -->
     <form class='auth-form' id='emailForm'>
       <input id='authName' placeholder='Your name (for signup only)' style='display:none;' type='text'/>
       <input id='authEmail' placeholder='Email address' required='required' type='email'/>
@@ -1213,7 +1206,6 @@ html, body { overflow-x: clip; }
       <li>Firebase config pasted in this template (FIREBASE_* placeholders).</li>
       <li>Admin email added to the Firestore <b>admins</b> collection (or the ADMIN_EMAIL_TO_CONFIGURE list in the template config).</li>
       <li>Blogger API: Google Cloud project with the Blogger API enabled + an OAuth Client ID pasted (BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE). Then press <b>Connect Blogger</b> and sign in with the blog-owner Google account.</li>
-      <li>GitHub login: GitHub OAuth App created; its Client ID + Client Secret entered in the Firebase console (Authentication &gt; Sign-in method &gt; GitHub).</li>
     </ul>
   </div>
   <div class='admin-tabs'>
@@ -1321,7 +1313,7 @@ html, body { overflow-x: clip; }
 // Blogger API v3). ORIGINAL code for the Morph APK site.
 // ============================================================
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, setPersistence, browserLocalPersistence, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, fetchSignInMethodsForEmail, verifyPasswordResetCode, confirmPasswordReset, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getAuth, setPersistence, browserLocalPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, fetchSignInMethodsForEmail, verifyPasswordResetCode, confirmPasswordReset, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, getDocs, collection, query, where, addDoc, updateDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js';
 
@@ -1474,18 +1466,7 @@ function openAuthModal(mode, context) {
 }
 function closeAuthModal() { $('authModal').classList.remove('open'); }
 
-async function doGoogleLogin() {
-  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
-  hideError();
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); closeAuthModal(); }
-  catch (e) { showError(friendlyAuthError(e)); }
-}
-async function doGithubLogin() {
-  if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
-  hideError();
-  try { await signInWithPopup(auth, new GithubAuthProvider()); closeAuthModal(); }
-  catch (e) { showError(friendlyAuthError(e)); }
-}
+// §28: Google/GitHub popup login removed — email/password only.
 async function doEmailAuth(ev) {
   ev.preventDefault();
   if (!auth) { showError('Login is not set up yet. The site owner needs to add the Firebase config (see BUILD_NOTE.md).'); return; }
@@ -1509,8 +1490,6 @@ async function doEmailAuth(ev) {
 // registered on this Gmail" and sends nothing. If it exists, a reset link
 // is emailed; the link opens this blog, where the user enters the NEW
 // password TWICE to verify it (see doResetPassword).
-// Email/password accounts only — Google/GitHub users sign in through
-// their provider.
 async function doForgotPassword(ev) {
   ev.preventDefault();
   var email = $('authEmail').value.trim();
@@ -1539,8 +1518,6 @@ async function doResetPassword(ev) {
     showSuccess('Your password has been updated. You can now log in with your new password.');
     $('resetForm').style.display = 'none';
     $('emailForm').style.display = '';
-    $('googleBtn').style.display = '';
-    $('githubBtn').style.display = '';
     $('authTitle').textContent = 'Login to Morph APK';
     $('authSub').textContent = 'Your account stays logged in on this device.';
     resetOobCode = null;
@@ -1556,8 +1533,6 @@ function handleResetLinkOnLoad() {
   resetOobCode = q.get('oobCode');
   openAuthModal('login', 'reset');
   $('emailForm').style.display = 'none';
-  $('googleBtn').style.display = 'none';
-  $('githubBtn').style.display = 'none';
   $('forgotLink').style.display = 'none';
   $('authTitle').textContent = 'Set a new password';
   $('authSub').textContent = 'Enter your new password twice to verify it.';
@@ -2435,8 +2410,6 @@ document.addEventListener('click', function (ev) {
   if (t.classList && t.classList.contains('admin-tab')) { switchAdminTab(t.getAttribute('data-tab')); }
   if (t.id === 'authModal' ) { closeAuthModal(); }
 });
-$('googleBtn').addEventListener('click', doGoogleLogin);
-$('githubBtn').addEventListener('click', doGithubLogin);
 $('emailForm').addEventListener('submit', doEmailAuth);
 $('resetForm').addEventListener('submit', doResetPassword);
 $('guestDownloadBtn').addEventListener('click', function () { var u = pendingDownloadUrl; pendingDownloadUrl = null; closeAuthModal(); if (u) window.open(u, '_blank'); });
