@@ -354,6 +354,26 @@ html, body { overflow-x: clip; }
   .hero h2 { font-size: 20px; overflow-wrap: break-word; }
   .slide { flex: 0 0 78%; }
 }
+/* ---------- §25 Homepage cards small on phones (2026-12-07) ----------
+   DIAGNOSIS (verified with a real 384px Chrome render, puppeteer +
+   a minimal repro of the template's own rules): main.container
+   carries margin: 0 auto (from .container). As a flex item of body
+   (column flex), auto left/right margins STOP the stretch sizing — main
+   is sized by its CONTENT instead of the viewport. The hero slider's
+   content forces it wide (595px in the repro, 1200px = the max-width cap
+   on the live site), so the homepage grids were 1108px wide with 549px
+   cards, one per row, cut at the right edge — while the header, footer
+   and category bar (outside main) stayed 384px. min-width: 0 does NOT
+   fix it (proven in the repro: main stayed 595px); removing the auto
+   margins does (main 384px, grid 352px, cards 171px, 2 per row).
+   FIX: below the container's own max-width (1200px), main stretches to
+   the viewport (margin 0, min-width 0, max-width none). Above 1200px the
+   centred 1200px desktop layout is unchanged. After this, the homepage
+   grids are ~292px with ~141px cards, 2 per row — the same compact size
+   as the "More apps like this" cards on app pages. */
+@media (max-width: 1200px) {
+  main.container { margin: 0; min-width: 0; max-width: none; }
+}
 /* ---------- §23 Hero slider auto-play (2026-12-07) ----------
    User: featured posts at the top must be ONE line and rotate by
    themselves (khud ba khud round hoti rahe). The slider was manual-only
@@ -2030,8 +2050,9 @@ async function bloggerFetch(path, options) {
 // POST LIST + SEARCH (admin panel): lists ALL published posts and searches
 // them by title. Works WITHOUT the Blogger connection too: it then reads the
 // PUBLIC Blogger feed (no login needed), so posts are always visible and
-// searchable. Editing, deleting or saving a post still needs "Connect
-// Blogger" (the Blogger API) — the Edit button says so when not connected.
+// searchable. EDITING a post also works without the connection now (§26):
+// the post is loaded from the public feed into the editor. Only SAVING or
+// DELETING a post needs "Connect Blogger" (the Blogger API).
 // Clicking Edit on a result opens the post in the editor; the editor tab
 // itself never shows the blank form until a post is chosen (editorOpen).
 function searchAdminPosts() {
@@ -2069,15 +2090,14 @@ async function loadAdminPosts(q) {
     body.querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { deletePost(b.getAttribute('data-del')); }); });
   } catch (e) { body.innerHTML = '<tr><td colspan="4">' + escHtml(e.message) + '</td></tr>'; }
 }
+// EDIT WITHOUT "Connect Blogger" (§26, 2026-12-07): the editor used to
+// refuse to open a post until the Blogger connection was made, so tapping
+// Edit in the search results only ever showed "Press Connect Blogger
+// first" (the user reported Edit "going back to the search button").
+// Now the post is loaded from the PUBLIC Blogger feed (no login needed)
+// and the editor opens with it filled in. Only SAVING needs the
+// connection — the Save button says so (and starts the connection).
 async function openPostForm(postId) {
-  if (postId && !bloggerAccessToken) {
-    // Listing/search work without the connection (public feed), but opening
-    // a post for editing needs the Blogger API.
-    editorOpen = false;
-    switchAdminTab('editor');
-    $('editorEmptyMsg').textContent = 'Press "Connect Blogger" first (owner login) — editing a post needs the Blogger connection.';
-    return;
-  }
   editorOpen = true;
   switchAdminTab('editor');
   $('postFormMsg').textContent = '';
@@ -2089,7 +2109,23 @@ async function openPostForm(postId) {
     return;
   }
   try {
-    var p = await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts/' + postId);
+    var p;
+    if (bloggerAccessToken) {
+      p = await bloggerFetch('/blogs/' + MORPH_CONFIG.blogId + '/posts/' + postId);
+    } else {
+      // No Blogger connection: read the post from the public feed instead.
+      var res = await fetch('/feeds/posts/default/' + postId + '?alt=json');
+      if (!res.ok) throw new Error('Could not load this post from the blog feed.');
+      var entry = (await res.json()).entry;
+      p = {
+        id: postId,
+        title: entry.title ? entry.title.$t : '',
+        content: entry.content ? entry.content.$t : '',
+        labels: (entry.category || []).map(function (c) { return c.term; }),
+        published: entry.published ? entry.published.$t : ''
+      };
+      $('postFormMsg').textContent = 'Post loaded from the public feed. Press "Connect Blogger" before saving, or your changes will not save.';
+    }
     $('editorTitle').textContent = 'Edit post';
     $('postId').value = p.id;
     $('fTitle').value = p.title || '';
@@ -2177,7 +2213,7 @@ async function savePost(ev) {
   var f = collectPostForm();
   var msg = $('postFormMsg');
   if (!f.title || !f.short || !f.icon || (!f.download && !f.playStore)) { msg.textContent = 'Please fill in: app name, one-line description, icon URL and at least one download link (APK link or Play Store link).'; return; }
-  if (!bloggerAccessToken) { msg.textContent = 'Press "Connect Blogger" first (owner login) — posts are published through the owner\'s Blogger account.'; return; }
+  if (!bloggerAccessToken) { msg.textContent = 'Press "Connect Blogger" first (owner login) — posts are published through the owner\'s Blogger account.'; connectBlogger(); return; }
   msg.textContent = 'Saving...';
   var payload = { title: f.title, content: buildPostContent(f), labels: f.labels, status: f.status };
   if (f.displayDate) payload.published = f.displayDate + 'T00:00:00+05:00';
