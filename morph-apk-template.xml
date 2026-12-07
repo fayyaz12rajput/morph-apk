@@ -73,7 +73,7 @@ a:hover { text-decoration: underline; }
 img { max-width: 100%; }
 button { font-family: inherit; cursor: pointer; }
 input, textarea, select { font-family: inherit; font-size: 15px; }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
 main { flex: 1 0 auto; }
 
 /* ---------- Header ---------- */
@@ -138,8 +138,8 @@ main { flex: 1 0 auto; }
 .slider-btn.next { right: -6px; }
 
 /* ---------- Sections & app cards ---------- */
-.section { padding: 24px 0 4px; }
-.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.section { padding: 8px 0 4px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
 .section-head h2 { font-size: 20px; }
 .section-head a { font-size: 14px; font-weight: 700; white-space: nowrap; }
 /* ---------- §27 App rows are carousels: 4 per line on desktop, 2 on phones (2026-12-07) ----------
@@ -153,9 +153,9 @@ main { flex: 1 0 auto; }
    and the hero slider). The "See all" link still opens the full category
    page. The §25 main-width fix still matters: the hero slider inside
    main still forces main wide without it. */
-.app-grid { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
+.app-grid { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
 .app-grid::-webkit-scrollbar { display: none; }
-.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; flex: 0 0 calc((100% - 42px) / 4); scroll-snap-align: start; }
+.app-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); min-width: 0; flex: 0 0 calc((100% - 24px) / 4); scroll-snap-align: start; }
 .app-card:hover { box-shadow: 0 6px 18px rgba(16,24,40,.12); }
 .app-card-link { display: flex; flex-direction: column; gap: 8px; color: inherit; flex: 1; min-width: 0; }
 .app-card-link:hover { text-decoration: none; }
@@ -166,6 +166,17 @@ main { flex: 1 0 auto; }
 .app-rating small { color: #6b7280; letter-spacing: 0; font-size: 12px; }
 .app-dl { margin-top: auto; display: block; text-align: center; background: linear-gradient(135deg,#00e676,#00bfa5); color: #06281a; font-weight: 800; padding: 9px 10px; border-radius: 10px; font-size: 14px; }
 .app-dl:hover { text-decoration: none; filter: brightness(1.05); }
+/* §30: Recently Posted — 20 newest posts in a grid (10 cols desktop, 2 rows), at the bottom of the homepage above the footer. Compact cards: icon + name + rating only (no description, no Download button — tap the card to open the app page). */
+.recent-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.recent-grid .app-card { flex: none; padding: 10px 6px; text-align: center; align-items: center; }
+.recent-grid .app-card-link { align-items: center; text-align: center; }
+.recent-grid .app-icon { width: 48px; height: 48px; border-radius: 12px; margin: 0 auto; }
+.recent-grid .app-name { font-size: 12px; }
+.recent-grid .app-desc, .recent-grid .app-dl { display: none; }
+.recent-grid .app-rating { font-size: 11px; }
+.recent-grid .app-rating small { font-size: 10px; }
+@media (max-width: 1024px) { .recent-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .empty-note { color: #6b7280; font-size: 14px; padding: 12px 0; }
 ]]></b:skin>
 </head>
@@ -297,9 +308,7 @@ main { flex: 1 0 auto; }
 .admin-search input[type='search'] { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; }
 .admin-table th, .admin-table td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
 .admin-table th { color: #6b7280; }
-.setup-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px; }
-.setup-box b { color: #92400e; }
-.setup-box ul { margin: 6px 0 0 20px; }
+/* §31: .setup-box removed with the Admin Panel setup checklist. */
 .oldver-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .oldver-row input, .oldver-row select { flex: 1 1 120px; }
 /* ---------- Responsive ---------- */
@@ -316,8 +325,11 @@ main { flex: 1 0 auto; }
   .nav-drop-wrap { display: flex; flex-direction: column; width: 100%; }
   .nav-dropdown { position: static; box-shadow: none; border: 0; background: rgba(255,255,255,.06); margin: 2px 0 6px; }
   .site-search { order: 3; flex-basis: 100%; }
-  .app-grid { gap: 10px; }
-  .app-card { flex-basis: calc((100% - 10px) / 2); }
+  .app-grid { gap: 6px; }
+  /* §32: full-width cards on phones — no side space (main padding 0); headings keep a small inset. */
+  main.container { padding: 0; }
+  .section-head { padding: 0 12px; }
+  .app-card { flex-basis: calc((100% - 6px) / 2); }
   .app-card { padding: 10px; }
   .app-icon { width: 52px; height: 52px; }
   .slide { flex-basis: 270px; }
@@ -1013,6 +1025,17 @@ html, body { overflow-x: clip; }
         </b:if>
       </b:includable>
     </b:widget>
+    <b:widget id='HTML16' locked='false' title='Recently Posted' type='HTML' version='2'>
+      <b:includable id='main'>
+        <b:if cond='data:blog.pageType == "index" and !data:blog.searchQuery and !data:blog.searchLabel'>
+          <section class='section' id='row-recent'>
+            <div class='section-head'><h2><data:title/></h2><a href='/search?max-results=20'>See all</a></div>
+            <div class='recent-grid'></div>
+            <data:content/>
+          </section>
+        </b:if>
+      </b:includable>
+    </b:widget>
   </b:section>
 </main>
 
@@ -1200,14 +1223,7 @@ html, body { overflow-x: clip; }
     <button class='btn btn-ghost' id='adminClose' type='button'>Close</button>
     <button class='btn btn-ghost' id='adminLogout' type='button'>Logout</button>
   </div>
-  <div class='setup-box' id='adminSetupBox'>
-    <b>Setup checklist</b> — do these once (see BUILD_NOTE.md for details):
-    <ul>
-      <li>Firebase config pasted in this template (FIREBASE_* placeholders).</li>
-      <li>Admin email added to the Firestore <b>admins</b> collection (or the ADMIN_EMAIL_TO_CONFIGURE list in the template config).</li>
-      <li>Blogger API: Google Cloud project with the Blogger API enabled + an OAuth Client ID pasted (BLOGGER_OAUTH_CLIENT_ID_TO_REPLACE). Then press <b>Connect Blogger</b> and sign in with the blog-owner Google account.</li>
-    </ul>
-  </div>
+  <!-- §31: Setup checklist box removed (user request) — the tabs now sit directly under the admin header. -->
   <div class='admin-tabs'>
     <button class='admin-tab active' data-tab='posts' type='button'>Posts</button>
     <button class='admin-tab' data-tab='editor' type='button'>New / Edit Post</button>
@@ -1734,6 +1750,25 @@ function enrichCards() {
         return '<article class="app-card" data-post-id="' + escAttr(it.id) + '"><a class="app-card-link" href="' + escAttr(it.url) + '"><img class="app-icon" src="' + escAttr(icon) + '" alt="' + escAttr(it.title) + '"/><h3 class="app-name">' + escHtml(it.title) + '</h3><p class="app-desc">' + escHtml(it.meta && it.meta.short ? it.meta.short : '') + '</p><span class="app-rating">\u2605\u2605\u2605\u2605\u2605 <small class="rating-text">' + escHtml(rating) + '</small></span></a><a class="app-dl" href="' + escAttr(it.url) + '">Download</a></article>';
       }).join('');
     });
+    // §30: Recently Posted — the 20 newest posts in a 10-column grid (2 rows
+    // on desktop), at the bottom of the homepage just above the footer.
+    // Compact cards (icon + name + rating; no description/Download button —
+    // tap the card to open the app page). Not a carousel (no initRowCarousels).
+    var recentSec = $('row-recent');
+    if (recentSec) {
+      var recentGrid = recentSec.querySelector('.recent-grid');
+      if (recentGrid) {
+        var recent = items.slice(0, 20);
+        if (!recent.length) { recentSec.style.display = 'none'; }
+        else {
+          recentGrid.innerHTML = recent.map(function (it) {
+            var icon = (it.meta && it.meta.icon) || MORPH_CONFIG.iconUrl;
+            var rating = (it.meta && it.meta.rating) ? it.meta.rating + '/5' : '';
+            return '<article class="app-card recent-card" data-post-id="' + escAttr(it.id) + '"><a class="app-card-link" href="' + escAttr(it.url) + '"><img class="app-icon" src="' + escAttr(icon) + '" alt="' + escAttr(it.title) + '"/><h3 class="app-name">' + escHtml(it.title) + '</h3><span class="app-rating">\u2605\u2605\u2605\u2605\u2605 <small class="rating-text">' + escHtml(rating) + '</small></span></a></article>';
+          }).join('');
+        }
+      }
+    }
     // Start (or restart) the hero slider auto-play now that the slides are final.
     initHeroSlider();
     // Start (or restart) the row carousels now that the cards are final.
