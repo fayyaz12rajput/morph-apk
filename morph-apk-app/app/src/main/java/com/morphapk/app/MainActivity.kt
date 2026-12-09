@@ -29,6 +29,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -83,6 +84,13 @@ class MainActivity : AppCompatActivity() {
         const val TAB_SEARCH = 2
         const val TAB_CATEGORIES = 3
         const val TAB_LOGIN = 4
+
+        /** The site's categories (same list as the website's Categories menu).
+            Tapping one loads that category's apps page. */
+        private val CATEGORIES = arrayOf(
+            "Apps", "Communication", "Education", "Finance", "Games",
+            "Music", "Photography", "Social Media", "Tools", "Video"
+        )
     }
 
     private lateinit var webView: WebView
@@ -278,6 +286,14 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String?) {
                 pageLoaded = true
                 swipeRefresh.isRefreshing = false
+                // App-only display fixes (the website itself is NOT changed):
+                // shorten "See all <Title>" links to "See all" and let the
+                // section title take the full width so it sits on one line.
+                applyAppDisplayFixes()
+                // Re-run once after a short delay in case a row rendered late.
+                Handler(Looper.getMainLooper()).postDelayed(
+                    { applyAppDisplayFixes() }, 2_000L
+                )
                 // A bottom-nav tab (Recent / Categories) asked to scroll to a
                 // homepage section after the homepage loaded — run it now.
                 pendingScrollTarget?.let { target ->
@@ -427,7 +443,12 @@ class MainActivity : AppCompatActivity() {
                     null
                 )
             }
-            TAB_CATEGORIES -> goToHomepageSection("catBar")
+            TAB_CATEGORIES -> {
+                // Open the categories list: only the category NAMES show here.
+                // Tapping a name loads that category's apps page.
+                pendingScrollTarget = null
+                showCategoriesDialog()
+            }
             TAB_LOGIN -> {
                 // The header Login link opens the login modal (on every page).
                 pendingScrollTarget = null
@@ -437,6 +458,45 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    /** Categories list: shows only the category names. Tapping a name loads
+        that category's apps page (/search/label/<Category>). No apps are
+        shown in the list itself. */
+    private fun showCategoriesDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.categories_title)
+            .setItems(CATEGORIES) { _, which ->
+                val category = CATEGORIES[which]
+                val labelUrl = SITE_URL + "search/label/" + Uri.encode(category)
+                webView.loadUrl(labelUrl)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** App-only display fixes, applied inside the WebView after each page
+        loads. The website itself is NOT changed — these overrides live only
+        in the app:
+        - every "See all <Title>" link becomes just "See all";
+        - the section title gets the full available width (flex: 1) so a name
+          like "Social Media Apps" sits on one line instead of breaking
+          across lines. */
+    private fun applyAppDisplayFixes() {
+        webView.evaluateJavascript(
+            """
+            (function(){
+              document.querySelectorAll('.section-head a').forEach(function(a){ a.textContent = 'See all'; });
+              if (!document.getElementById('morph-app-fix')) {
+                var s = document.createElement('style');
+                s.id = 'morph-app-fix';
+                s.textContent = '.section-head h2{flex:1 1 auto;min-width:0}.section-head a{flex-shrink:0}';
+                document.head.appendChild(s);
+              }
+            })();
+            """.trimIndent(),
+            null
+        )
     }
 
     /** Scroll to a homepage section. If we are not on the homepage, load it
