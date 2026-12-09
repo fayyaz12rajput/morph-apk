@@ -1,2 +1,10 @@
-# Add project-specific ProGuard rules here.
-# Minification is off for the release build, so this file is unused for now.
+# Morph APK ProGuard / R8 rules (release build has minification on).
+# The app is a single-Activity WebView app; keep the entry point and the
+# WebView callbacks so R8 never strips them.
+
+-keep class com.morphapk.app.MainActivity { *; }
+-keepclassmembers class com.morphapk.app.MainActivity { *; }
+
+# WebView callbacks are handed to the framework; keep them intact.
+-keep class * extends android.webkit.WebViewClient { *; }
+-keep class * extends android.webkit.WebChromeClient { *; }
