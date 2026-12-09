@@ -40,7 +40,7 @@ app database. That makes the app and the website **one system**:
 - Package: `com.morphapk.app`
 - `minSdk 24`, `targetSdk 36`, `compileSdk 36`, Java/Kotlin 17.
 - Signed release build, Play-safe (no APK-only hacks).
-- Version: 1.1 (versionCode 2).
+- Version: 1.2 (versionCode 3).
 
 ## Build
 
