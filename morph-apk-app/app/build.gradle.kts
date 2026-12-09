@@ -11,8 +11,8 @@ android {
         applicationId = "com.morphapk.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
     }
 
     // Release signing with a fixed keystore (passed as Gradle properties from
@@ -45,7 +45,13 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 on: strips unused code/resources so the APK is smaller and
+            // installs faster. The un-shrunk build carried a 5.6 MB
+            // classes.dex (whole AppCompat/Kotlin stdlib), which made
+            // Android's install-time dex compile take minutes on a budget
+            // phone. R8 keeps only the code the app actually uses.
+            isMinifyEnabled = true
+            isShrinkResources = true
             if (releaseStoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
