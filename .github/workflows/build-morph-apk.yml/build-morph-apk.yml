@@ -1,0 +1,97 @@
+name: Build Morph APK app
+
+# Builds the Morph APK companion app (WebView wrapper around
+# https://www.morphapk.online/) and publishes a signed release APK + AAB.
+# Mirrors the New Flex build-apk.yml setup (JDK 17, Gradle 8.13, SDK 36).
+#
+# Required repo secrets (Settings -> Secrets and variables -> Actions):
+#   MORPH_KEYSTORE_BASE64      base64 of the release keystore
+#   MORPH_KEYSTORE_PASSWORD    keystore password
+#   MORPH_KEY_ALIAS            key alias (morphapk)
+#   MORPH_KEY_PASSWORD         key password
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "morph-apk-app/**"
+      - ".github/workflows/build-morph-apk.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v1.0)"
+        required: false
+        default: "v1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.13"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Decode release keystore
+        run: |
+          echo "${{ secrets.MORPH_KEYSTORE_BASE64 }}" | base64 -d > morph-apk-app/release.keystore
+
+      - name: Build signed release APK + AAB
+        working-directory: morph-apk-app
+        run: |
+          gradle assembleRelease bundleRelease \
+            -PRELEASE_STORE_PASSWORD="${{ secrets.MORPH_KEYSTORE_PASSWORD }}" \
+            -PRELEASE_KEY_ALIAS="${{ secrets.MORPH_KEY_ALIAS }}" \
+            -PRELEASE_KEY_PASSWORD="${{ secrets.MORPH_KEY_PASSWORD }}"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-apk-release-apk
+          path: morph-apk-app/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: morph-apk-release-aab
+          path: morph-apk-app/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: Publish APK + AAB as GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || 'v1.0' }}
+          name: Morph APK ${{ inputs.tag || 'v1.0' }}
+          body: |
+            Morph APK — companion app for https://www.morphapk.online/
+
+            The app IS the live website: it loads the live site, so website
+            posts and edits appear in the app automatically, and anything
+            published through the app's Admin Panel appears on the website
+            automatically. Same listings, categories, app pages, download
+            links, login and admin as the website.
+
+            Install the APK below on your Android phone.
+          files: |
+            morph-apk-app/app/build/outputs/apk/release/app-release.apk
+            morph-apk-app/app/build/outputs/bundle/release/app-release.aab
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
