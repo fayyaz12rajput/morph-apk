@@ -1,9 +1,0 @@
-# Morph APK app — never commit the release keystore or local signing config.
-release.keystore
-*.keystore
-*.jks
-keystore.properties
-local.properties
-/build/
-**/build/
-.gradle/
