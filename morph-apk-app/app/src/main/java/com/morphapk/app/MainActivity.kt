@@ -4,10 +4,13 @@ import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -21,6 +24,8 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -67,6 +72,17 @@ class MainActivity : AppCompatActivity() {
 
         /** Reload the page on resume if the app was backgrounded this long. */
         private const val RESUME_RELOAD_AFTER_MS = 60_000L
+
+        /** Splash screen never stays longer than this, even on a slow network,
+            so the app never looks stuck on the logo for ~20 s. */
+        private const val SPLASH_MAX_MS = 3_000L
+
+        // Bottom-navigation tab indexes.
+        const val TAB_HOME = 0
+        const val TAB_RECENT = 1
+        const val TAB_SEARCH = 2
+        const val TAB_CATEGORIES = 3
+        const val TAB_LOGIN = 4
     }
 
     private lateinit var webView: WebView
@@ -76,6 +92,12 @@ class MainActivity : AppCompatActivity() {
 
     private var pageLoaded = false
     private var pausedAtMs = 0L
+
+    // Bottom navigation: the tab the user last tapped, and a section to scroll
+    // to after the homepage finishes loading (Recent / Categories live on the
+    // homepage, so tapping them from a detail page first loads the homepage).
+    private var selectedTab = 0
+    private var pendingScrollTarget: String? = null
 
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val filePicker = registerForActivityResult(
@@ -108,7 +130,24 @@ class MainActivity : AppCompatActivity() {
         swipeRefresh.setOnRefreshListener { webView.reload() }
         swipeRefresh.setColorSchemeResources(R.color.morph_green)
 
+        // Scroll fix: pull-to-refresh must only be active at the very top of
+        // the page. While the page is scrolled down, the refresh layout used
+        // to swallow the upward swipe, so the page would scroll down but
+        // never back up. Disabling it off the top lets the WebView scroll
+        // freely in both directions.
+        webView.setOnScrollChangeListener { _, _, scrollY, _, _ ->
+            swipeRefresh.isEnabled = (scrollY == 0)
+        }
+
         setupWebView(webView)
+
+        // Loading-time fix: never leave the splash logo on screen for ~20 s
+        // on a slow network. The splash goes away when the page finishes
+        // loading, or after 3 s at the latest, and the site then renders
+        // progressively in the WebView.
+        Handler(Looper.getMainLooper()).postDelayed({ pageLoaded = true }, SPLASH_MAX_MS)
+
+        setupBottomNav()
 
         // Back button: close popup first, then WebView history, then exit.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -239,6 +278,12 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView, url: String?) {
                 pageLoaded = true
                 swipeRefresh.isRefreshing = false
+                // A bottom-nav tab (Recent / Categories) asked to scroll to a
+                // homepage section after the homepage loaded — run it now.
+                pendingScrollTarget?.let { target ->
+                    pendingScrollTarget = null
+                    scrollToSection(target)
+                }
             }
 
             override fun onReceivedError(
@@ -351,5 +396,90 @@ class MainActivity : AppCompatActivity() {
     private fun isInternalUrl(url: String): Boolean {
         val host = Uri.parse(url).host?.lowercase() ?: return false
         return host in INTERNAL_HOSTS
+    }
+
+    // ---- Bottom navigation (5 tabs) ----
+
+    private fun setupBottomNav() {
+        findViewById<View>(R.id.navHome).setOnClickListener { selectTab(TAB_HOME) }
+        findViewById<View>(R.id.navRecent).setOnClickListener { selectTab(TAB_RECENT) }
+        findViewById<View>(R.id.navSearch).setOnClickListener { selectTab(TAB_SEARCH) }
+        findViewById<View>(R.id.navCategories).setOnClickListener { selectTab(TAB_CATEGORIES) }
+        findViewById<View>(R.id.navLogin).setOnClickListener { selectTab(TAB_LOGIN) }
+        setSelectedTab(TAB_HOME)
+    }
+
+    private fun selectTab(tab: Int) {
+        selectedTab = tab
+        setSelectedTab(tab)
+        when (tab) {
+            TAB_HOME -> {
+                pendingScrollTarget = null
+                webView.loadUrl(SITE_URL)
+            }
+            TAB_RECENT -> goToHomepageSection("row-recent")
+            TAB_SEARCH -> {
+                // The site header (on every page) has the search box:
+                // scroll to the top and focus it so the keyboard opens.
+                pendingScrollTarget = null
+                webView.evaluateJavascript(
+                    "(function(){var i=document.querySelector('.site-search input');if(i){i.scrollIntoView({block:'center'});i.focus();return 'ok';}return 'missing';})();",
+                    null
+                )
+            }
+            TAB_CATEGORIES -> goToHomepageSection("catBar")
+            TAB_LOGIN -> {
+                // The header Login link opens the login modal (on every page).
+                pendingScrollTarget = null
+                webView.evaluateJavascript(
+                    "(function(){var l=document.getElementById('loginLink');if(l){l.click();return 'ok';}return 'missing';})();",
+                    null
+                )
+            }
+        }
+    }
+
+    /** Scroll to a homepage section. If we are not on the homepage, load it
+        first and scroll once it finishes (see onPageFinished). */
+    private fun goToHomepageSection(sectionId: String) {
+        val current = webView.url ?: ""
+        if (isHomepageUrl(current)) {
+            scrollToSection(sectionId)
+        } else {
+            pendingScrollTarget = sectionId
+            webView.loadUrl(SITE_URL)
+        }
+    }
+
+    private fun isHomepageUrl(url: String): Boolean {
+        if (!isInternalUrl(url)) return false
+        val path = Uri.parse(url).path ?: return false
+        return path.isEmpty() || path == "/"
+    }
+
+    private fun scrollToSection(sectionId: String) {
+        webView.evaluateJavascript(
+            "(function(){var el=document.getElementById('$sectionId');if(el){el.scrollIntoView({behavior:'smooth',block:'start'});return 'ok';}return 'missing';})();",
+            null
+        )
+    }
+
+    /** Highlight the selected tab (green icon + label) and grey the rest. */
+    private fun setSelectedTab(tab: Int) {
+        val green = Color.parseColor("#00A651")
+        val grey = Color.parseColor("#6B7280")
+        val tabs = listOf(
+            Triple(R.id.navHomeIcon, R.id.navHomeLabel, TAB_HOME),
+            Triple(R.id.navRecentIcon, R.id.navRecentLabel, TAB_RECENT),
+            Triple(R.id.navSearchIcon, R.id.navSearchLabel, TAB_SEARCH),
+            Triple(R.id.navCategoriesIcon, R.id.navCategoriesLabel, TAB_CATEGORIES),
+            Triple(R.id.navLoginIcon, R.id.navLoginLabel, TAB_LOGIN)
+        )
+        for ((iconId, labelId, index) in tabs) {
+            val active = index == tab
+            val color = if (active) green else grey
+            findViewById<ImageView>(iconId).setColorFilter(color)
+            findViewById<TextView>(labelId).setTextColor(color)
+        }
     }
 }
