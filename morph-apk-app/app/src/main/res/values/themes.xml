@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash screen: the Morph APK green "M" icon on white (the icon itself
+         has a white background). Shown until the WebView finishes its first
+         load — no spinner is shown anywhere in the app. -->
+    <style name="Theme.MorphApk.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="postSplashScreenTheme">@style/Theme.MorphApk</item>
+    </style>
+
+    <style name="Theme.MorphApk" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/morph_navy</item>
+        <item name="colorPrimaryDark">@color/morph_navy</item>
+        <item name="colorAccent">@color/morph_green</item>
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+</resources>
