@@ -4,4 +4,9 @@
     <string name="offline_title">No internet connection</string>
     <string name="offline_message">Check your connection and try again. The latest posts will load automatically.</string>
     <string name="retry">Retry</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_recent">Recent</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_login">Login</string>
 </resources>
